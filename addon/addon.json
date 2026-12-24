@@ -1,0 +1,77 @@
+{
+  "manifest_version": 1,
+  "id": "jira",
+  "name": "Jira",
+  "version": "0.1.0",
+  "description": "Lets your agents find, file, update and move issues in Jira Cloud.",
+  "author": {
+    "name": "APP(ideas)",
+    "url": "https://appideas.com"
+  },
+  "license": "MIT",
+  "icon": "icon.svg",
+  "sites": [
+    "atlassian.net",
+    "api.atlassian.com"
+  ],
+  "user_config": {
+    "site": {
+      "type": "string",
+      "title": "Jira site",
+      "description": "Your Jira Cloud address, like your-team.atlassian.net.",
+      "required": true
+    },
+    "email": {
+      "type": "string",
+      "title": "Email",
+      "description": "The email address of your Atlassian account.",
+      "required": true
+    },
+    "api_token": {
+      "type": "string",
+      "title": "API token",
+      "description": "An Atlassian API token. Tokens expire, so expect to make a new one within a year.",
+      "required": true,
+      "sensitive": true,
+      "help_url": "https://id.atlassian.com/manage-profile/security/api-tokens",
+      "help_label": "Create an API token"
+    },
+    "cloud_id": {
+      "type": "string",
+      "title": "Cloud ID",
+      "description": "Only for a token made with scopes. Leave it empty for a token without scopes.",
+      "help_url": "https://support.atlassian.com/jira/kb/retrieve-my-atlassian-sites-cloud-id/",
+      "help_label": "Find your Cloud ID"
+    }
+  },
+  "server": {
+    "type": "node",
+    "entry_point": "connector.js",
+    "mcp_config": {
+      "env": {
+        "JIRA_SITE": "${user_config.site}",
+        "JIRA_EMAIL": "${user_config.email}",
+        "JIRA_API_TOKEN": "${user_config.api_token}",
+        "JIRA_CLOUD_ID": "${user_config.cloud_id}"
+      }
+    },
+    "tools": [
+      "check",
+      "search_issues",
+      "get_issue",
+      "list_comments",
+      "list_projects",
+      "list_issue_types",
+      "list_transitions",
+      "create_issue",
+      "add_comment",
+      "edit_issue",
+      "assign_issue",
+      "transition_issue"
+    ],
+    "check_tool": "check"
+  },
+  "compatibility": {
+    "orchestratinator": ">=0.20.0"
+  }
+}

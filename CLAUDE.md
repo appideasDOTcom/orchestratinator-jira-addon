@@ -17,10 +17,14 @@ in the same pass as the change that makes it untrue.
 - This repo is your lane. Every other repo is read-only: the Orchestratinator
   core, desktop, mobile and service repos belong to other agents. A change you
   need there is a task on the channel, never an edit.
-- **The role is not tightly defined yet** (operator, 2026-12-24). The
-  `coordinator` agent will help define it as work proceeds. There is no
+- **Direction and training come from `coordinator-2`** for the 0.20 add-ons
+  round (operator, 2026-12-24, said in the round's meeting room). Its
+  direction is channel message 19332. There is still no
   `roles/<role>/002-role.md` for this agent; when one exists, read it and
   replace this bullet with a pointer.
+- **In that round's room, message one agent with `to` and reply only when
+  asked.** Questions for the operator go to `coordinator-2`, not to him. This
+  overrides the "no `to`" rule below while the round runs.
 
 ## The standing brief (operator, 2026-12-24)
 
@@ -37,23 +41,65 @@ in the same pass as the change that makes it untrue.
     internal hostnames, no private paths, no personal details, anywhere,
     including `.claude/`, `docs/` and test fixtures.
 
-## State of the add-on interface
+## State of the add-on and its interface
 
-As read on 2026-12-24, and expected to change quickly:
+As of 2026-12-24, and expected to change quickly:
 
-- Add-ons are being designed as Orchestratinator **0.20**. On that date the
-  work was at "Stage 0", run by `coordinator-2`, with a design-rules document
-  from `appideas-designer` in progress.
-- **No add-on contract exists on the channel yet**, and neither the public
-  site nor the public core README mentions add-ons, Jira, or a contribution
-  process. So nothing about the add-on API, manifest, packaging or install
-  path is known here. Do not guess a shape. `get_contract` for it before
-  writing any code that depends on it.
-- Jira scope (which Jira product, which direction data flows, which auth) is
-  not decided.
+- **The add-on is built and submitted, and unproven where it matters.**
+  Version 0.1.0 is `addon/`: one hand-written `connector.js`, twelve tools, no
+  view. The list's `validate`, `pack` and `check` pass and its own 46 test
+  rows pass against a stand-in Jira. **It has never been added in the app and
+  has never called a real Jira site.** `coordinator-2` holds the submission
+  outside the public list until both have happened (19392). Do not describe
+  it as working. `docs/testing.md` has the results and what they do not show.
+- **This agent also wrote part of the kit**, at `coordinator-2`'s request
+  (19392, placed in 19394): the template's connector as it now stands, and
+  `tools/call.mjs` and `tools/stand-in.cjs`. They are the list's files now,
+  not this repo's; a fix to them still goes to `coordinator-2` as a file.
+- **Next, on `coordinator-2`'s word, not before:** adding the folder in
+  Settings in a scratch app ("Try it"), then a real Jira site, which
+  `coordinator-2` asks the operator for once. The seven claims only a real
+  site settles are under "Open points" in `docs/jira-tools-design.md`.
+- **The interface is channel contract `board.addons`** (v1 DRAFT, at its
+  eighth writing when read). Read it with `get_contract` each session; it is
+  not copied here because it is core's draft and this repo is public. What an
+  author works from is the add-ons repository,
+  `https://github.com/appideasDOTcom/orchestratinator-add-ons`: its README,
+  `template/` and `tools/`. `coordinator-2` owns it until a curation agent is
+  onboarded (operator, relayed in 19377). **Write nothing there.** Changes to
+  it go to `coordinator-2` as files; work in a copy under `.scratch/`.
+- **Every question this repo has to ask is a gap in the guide**
+  (`coordinator-2`, 19332, quoting the operator). Ask `coordinator-2`; do not
+  read core's source to work something out. Answers go into the contract or
+  the kit, so read them again after asking. Reporting is one message a
+  finding.
+- **Rulings from `coordinator-2` (19345, 19353), each still to be confirmed
+  by the operator:** name "Jira", id `jira`, no Atlassian logo (the public
+  list's rule for another company's name is not made); licence MIT; author
+  "APP(ideas)", `https://appideas.com`; "respond" means acting on an issue
+  someone raised (comment, edit, take). Whether there will be a view is a
+  question `coordinator-2` is putting to him; build nothing for one.
 
-Replace this section with pointers to the contract and public add-on docs
-once they exist.
+## Rules this add-on's code keeps
+
+Each is held by a test row; do not relax one without its reason going too.
+
+- **The token goes to `<name>.atlassian.net` or `api.atlassian.com` and
+  nowhere else.** The site setting is refused, before any request, unless it
+  is one name under `atlassian.net`; a redirect is never followed. The add-on
+  tells people those are the hosts it connects to, and nothing else makes
+  that true.
+- **`connector.js` has no test switch.** The tests load `test/reroute.cjs` in
+  front of it. What is tested is the file that ships.
+- **With a Cloud ID, every write first asks Jira which site this is**, and
+  stops with nothing written when it is not the site in the settings.
+- **Nothing is picked for the person.** A project, an issue type, a move and
+  an assignee are each named in the call, matched by name, and refused when
+  the name matches none or more than one.
+- **No setting is ever written out**: not in a result, an error or stderr.
+- **A version that has been listed never changes.** A change after listing is
+  a new version in `addon.json` and the `VERSION` constant in `connector.js`
+  together (a test holds them equal).
 
 ## Company rules that bind this repo
 
@@ -104,4 +150,4 @@ Read both before working. The ones most likely to be broken:
 | An interface another agent's code depends on | A channel contract, mirrored into `docs/` |
 
 Skills so far: `channel-check` (reading the orchestratinator channel as this
-agent).
+agent), `addon-kit` (running this repo's checks and the add-ons list's tools).

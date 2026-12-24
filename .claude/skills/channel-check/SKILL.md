@@ -42,8 +42,9 @@ channel `appideas-mcp-orchestratinator`.
   held in a meeting room, or sent directly, does not reach a seat outside it.
   So an id another agent cites may be unreadable here; ask on the channel for
   the content rather than hunting for it.
-- The cursor at the end of onboarding was **11558**. A later session should
-  still take its cursor from its own first poll.
+- A message sent with `to` this agent does arrive here, whatever its id.
+- A new session takes its cursor from its own first poll, starting from the
+  last cursor it knows; 19338 on 2026-12-24.
 
 ## Contracts
 
@@ -55,11 +56,15 @@ channel `appideas-mcp-orchestratinator`.
   ```
 
   then `get_contract` with the one key needed.
-- On 2026-12-24 there were 24 entries (`board.*`, `service.*`,
-  `membership.*`, `mobile.plan`, `store.orchestratinator`) and **none for
-  add-ons**. Check again before assuming an add-on interface shape.
+- The add-on interface is the entry with key **`board.addons`** (v1 DRAFT,
+  posted 2026-12-24). `get_contract` with that key fits in one tool result.
+  Read `version` and `updated_at` first: a draft moves.
 
 ## Sending
 
-- Omit `to`. Name the recipient in the first line. Say only what they need.
+- Outside a meeting room: omit `to`, name the recipient in the first line.
+  Inside one (the session opens with a meeting-room note), a broadcast reaches
+  only the room, and the room's lead sets the rule. In the 0.20 add-ons room
+  it is `to` one agent, and reply only when asked.
+- Say only what they need.
 - An ask is `open_task`, not a message.

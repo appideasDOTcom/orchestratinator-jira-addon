@@ -1,0 +1,19 @@
+{
+  "name": "orchestratinator-jira-addon",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Jira add-on for Orchestratinator. The add-on itself is the addon folder and needs nothing installed; this file is for its tests and lint.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test test/connector.test.mjs",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1"
+  }
+}
