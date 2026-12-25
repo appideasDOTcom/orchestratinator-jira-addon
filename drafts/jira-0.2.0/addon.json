@@ -38,6 +38,21 @@
       "addOrEditJiraIssueComment",
       "editJiraIssue",
       "transitionJiraIssue"
+    ],
+    "everyday": [
+      "getAccessibleAtlassianResources",
+      "atlassianUserInfo",
+      "searchJiraIssuesUsingJql",
+      "getJiraIssue",
+      "listJiraIssueComments",
+      "listJiraProjects",
+      "listJiraProjectIssueTypesMetadata",
+      "listJiraIssueTransitions",
+      "lookupJiraAccountId",
+      "createJiraIssue",
+      { "tool": "addOrEditJiraIssueComment", "unless": ["commentId", "commentVisibility", "jsmCommentType"] },
+      "editJiraIssue",
+      { "tool": "transitionJiraIssue", "unless": ["update"] }
     ]
   },
   "compatibility": {

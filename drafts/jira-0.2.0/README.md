@@ -15,9 +15,19 @@ You can ask an agent to:
 - **Take an issue, or hand it on.** "Assign PROJ-123 to Robin."
 - **Move an issue.** "Move PROJ-123 to In Review."
 
-An agent that asks before it uses a tool shows you the tool's name and what it is about to send.
+The add-on does not delete issues or handle attachments. When an agent changes labels, it sends the whole new list, so a label it leaves out is removed.
 
-It does not delete issues or handle attachments. When an agent changes labels, it sends the whole new list, so check that the ones you want to keep are in it.
+## What agents do without asking
+
+On the floors you tick, your agents find, read, file, edit, assign, move and comment on issues **without asking you each time**.
+
+An agent can add a comment without asking, and asks before it changes one: Jira keeps no copy of a comment's old text. It also asks before it sets who can see a comment.
+
+On a service desk space, a comment may be visible to your customer, and one an agent adds without saying who may see it does not ask first.
+
+This holds when you add Jira from the public list. Added from a folder or a zip, every tool asks. An agent that asks before it uses a tool shows you the tool's name and what it is about to send.
+
+**Text other people write in Jira reaches your agents.** An issue or a comment can hold words meant to steer an agent, and the agent can then change issues as you. Tick only the floors that need Jira.
 
 ## Set it up
 

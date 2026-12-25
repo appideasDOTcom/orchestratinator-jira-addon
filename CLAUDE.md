@@ -61,8 +61,13 @@ As of 2026-12-25, and expected to change quickly:
   submission on 2026-12-25. The operator's **first real sign-in is under
   way** (19645): signed in, all 13 tools reached the agent, an issue created
   and edited. The rest is to come; `docs/testing.md` has it. Its README says what Remove does only once that is seen.
-  The draft's README is one sentence ahead of the sixth submission (19618: many
-  agents run in a mode that does not ask before using a tool).
+- **Expected tool calls do not ask each time** (operator, relayed in 19657):
+  `server.everyday` names them, for an add-on from the public list only. A tool
+  that does what cannot be undone never goes in it. The draft names all 13,
+  two with a condition (`unless`, 19659): changing a comment asks, adding one
+  does not, and a move that carries `update` asks. **Submission 7 is
+  drafted; pack it only on `coordinator-2`'s word**, with check tools that know
+  the field.
 - **`addon/` stays at 0.1.0, the fifth submission, finished and kept**
   (`coordinator-2`): it is the worked example of an add-on with a program, and
   what we go back to if Sign in fails. It is not to be listed.

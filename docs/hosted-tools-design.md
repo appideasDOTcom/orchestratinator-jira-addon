@@ -40,6 +40,22 @@ The wording is Atlassian's, says "project", and is longer: about 40,000 characte
 - The buttons read "Add and sign in", and "Sign in" on a row that is not signed in.
 - Remove is to end the sign-in at Atlassian too, when it can be reached. The README says so only once that has been seen to work.
 
+## Which tools run without asking
+
+The operator ruled on 2026-12-25 that an add-on's expected tool calls should not ask each time. The manifest names them in `server.everyday`. It holds only for an add-on from the public list, on the ticked floors, and never for a tool that deletes or does what cannot be undone.
+
+All thirteen are named, two of them with a condition: an entry `{ "tool": ..., "unless": [...] }` runs without asking unless the call gives one of those arguments.
+
+| Tool | Asks when given | Why |
+|---|---|---|
+| `addOrEditJiraIssueComment` | `commentId` | It makes the call an edit, which replaces the whole comment. Jira's history records nothing of the old text ([JRACLOUD-94821](https://jira.atlassian.com/browse/JRACLOUD-94821), seen in search results) |
+| | `commentVisibility`, `jsmCommentType` | They set who can see it: a group or role, and internal or visible to the customer |
+| `transitionJiraIssue` | `update` | It takes any of Jira's update operations. An older Atlassian guide for Jira Server shows that form editing and removing comments. Whether this tool lets that through is not known; an ordinary move never needs it |
+
+The names are from the server's own schemas, which take no argument they do not list. **Not covered**: a comment on a service desk space with `jsmCommentType` left out. The tool says that gives "existing Jira behavior"; whether that is visible to the customer was not found.
+
+A field's old value is in the issue's history. For the description that is **not confirmed**; if it is not there, `editJiraIssue` comes out too.
+
 ## Open points
 
 1. Settled 2026-12-25: `?tools=all` answers and holds the four documented names. A permission line names the site only by its id, so a person with two sites cannot tell from it which one is meant.
