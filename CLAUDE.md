@@ -43,15 +43,22 @@ in the same pass as the change that makes it untrue.
 
 ## State of the add-on and its interface
 
-As of 2026-12-24, and expected to change quickly:
+As of 2026-12-25, and expected to change quickly:
 
-- **The add-on is built and submitted, and unproven where it matters.**
+- **The add-on is built, submitted, and partly proven on a real Jira site.**
   Version 0.1.0 is `addon/`: one hand-written `connector.js`, twelve tools, no
-  view. The list's `validate`, `pack` and `check` pass and its own 47 test
-  rows pass against a stand-in Jira. **It has never called a real Jira
-  site.** `coordinator-2` holds the submission outside the public list until
-  it has (19392). Do not describe
-  it as working. `docs/testing.md` has the results and what they do not show.
+  view. On 2026-12-25 the operator ran steps 1 to 15 on their own site (19578):
+  every tool did its work except **search, which has not yet succeeded on a
+  real site**. The space's key was OR, a word of JQL. The operator's verdict:
+  "Functionally, I think you nailed it" (19581). A refused token, tokens with
+  scopes and the Cloud ID are untried. `docs/testing.md` has the results.
+- **The fifth submission, still 0.1.0, is made and held** in `.scratch/` until
+  `coordinator-2` asks for it (19581). It quotes a bare space key in a search.
+- **The settings are to get simpler** (operator, relayed in 19581): fewer
+  things to type, without touching the service or core, since this add-on is
+  the example of an acceptable public submission. Proposed in 19582 and **not
+  to be built until `coordinator-2` says**: look the Cloud ID up and drop its
+  field; take any address copied from Jira as the site.
 - **This agent also wrote part of the kit**, at `coordinator-2`'s request
   (19392, placed in 19394): the template's connector as it now stands, and
   `tools/call.mjs` and `tools/stand-in.cjs`. They are the list's files now,
@@ -61,7 +68,7 @@ As of 2026-12-24, and expected to change quickly:
   a hidden scratch app. The Add screen, the four settings, the "Needs its …"
   and "was refused" lines, a desk being handed all twelve tools, and Remove
   all read rightly. No call reached a real Jira. The folder has changed since
-  (below), and that second folder has not been in the app.
+  (below), and no later folder is known to have been in the app.
 - **A setting's description is only a tooltip** in the app (same report), so
   a title must carry anything a person has to know. A permission prompt shows
   every argument on one line, cut at 300 characters (19411), so each tool
@@ -70,12 +77,16 @@ As of 2026-12-24, and expected to change quickly:
   designer's ruling, relayed in 19433). A title stays the bare noun, because
   the app builds sentences from it ("Cloud ID was refused"); the help link
   under the field is always on screen. So the fourth setting is titled
-  "Cloud ID" and its link reads "Find it (scoped tokens only)". The current
-  submission is the third, still 0.1.0.
-- **Next, on `coordinator-2`'s word, not before:** a real Jira site, which
-  `coordinator-2` asks the operator for once, with everything else at the
-  end. The six claims only a real site settles are under "Open points" in
-  `docs/jira-tools-design.md`. Until then there is nothing to carry on with.
+  "Cloud ID" and its link reads "Find it (scoped tokens only)".
+- **Say "space", not "project", to people and agents**: Jira's screens do
+  now. Only the API paths, its fields and JQL keep "project". "Issue" stays.
+- **`.captures/` holds the only copy of the Atlassian OpenAPI file this code
+  was written from.** Git ignores it, so it is on this computer only, and it
+  cannot be downloaded again: Atlassian replaces it in place. Do not delete it
+  with `.scratch/`.
+- **Still to come from that run**: a quoted search, the edited issue read back,
+  and the refused-token steps (19579). It used a token without scopes, so
+  scoped tokens, the Cloud ID and a token that expired by itself stay unproven.
 - **The interface is channel contract `board.addons`** (v1 DRAFT, at its
   eighth writing when read). Read it with `get_contract` each session; it is
   not copied here because it is core's draft and this repo is public. What an
@@ -89,12 +100,18 @@ As of 2026-12-24, and expected to change quickly:
   read core's source to work something out. Answers go into the contract or
   the kit, so read them again after asking. Reporting is one message a
   finding.
+- **An add-on may use another company's name, and not its logo** (operator,
+  2026-12-25, relayed in 19527: "Name yes, logo no"). So the name "Jira" and
+  id `jira` stand, and `icon.svg` must stay a mark of our own.
 - **Rulings from `coordinator-2` (19345, 19353), each still to be confirmed
-  by the operator:** name "Jira", id `jira`, no Atlassian logo (the public
-  list's rule for another company's name is not made); licence MIT; author
+  by the operator:** licence MIT; author
   "APP(ideas)", `https://appideas.com`; "respond" means acting on an issue
-  someone raised (comment, edit, take). Whether there will be a view is a
-  question `coordinator-2` is putting to him; build nothing for one.
+  someone raised (comment, edit, take).
+- **The first Jira add-on is tools only** (operator, 2026-12-25, relayed in
+  19556). No view.
+- **The operator's real Jira site may hold real tasks** (19556, 19561). A run
+  writes only to issues it made itself, nothing read there comes into this
+  repo, and no clean-up removes a space that was not made for the run.
 
 ## Rules this add-on's code keeps
 
@@ -109,7 +126,10 @@ Each is held by a test row; do not relax one without its reason going too.
   front of it. What is tested is the file that ships.
 - **With a Cloud ID, every write first asks Jira which site this is**, and
   stops with nothing written when it is not the site in the settings.
-- **Nothing is picked for the person.** A project, an issue type, a move and
+- **"Nothing found" is never passed on unproven.** Jira can answer a bad token
+  as an anonymous visitor: an empty search, a 404. The connector asks who is
+  signed in before it reports an empty or refused answer.
+- **Nothing is picked for the person.** A space, an issue type, a move and
   an assignee are each named in the call, matched by name, and refused when
   the name matches none or more than one.
 - **No setting is ever written out**: not in a result, an error or stderr.

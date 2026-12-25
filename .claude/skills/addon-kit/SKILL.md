@@ -20,8 +20,9 @@ From the repo root:
 
 ```
 npm install        # the linter only; the add-on itself needs nothing
-npm test           # 47 rows, about 14 seconds
+npm test           # 60 rows, about 14 seconds
 npm run lint
+npm run test:breakages   # after changing the connector or a test; about 1 minute, ports 47312-47315
 ```
 
 - `npm test` starts a stand-in Jira on `127.0.0.1:47311`. If the port is
@@ -76,7 +77,10 @@ node tools/call.mjs <this repo>/addon check --set site=good.atlassian.net \
 with the stand-in running. Those values are the stand-in's own, from
 `test/stand-in-jira.mjs`; they open nothing real. With real settings and no
 `--stand-in`, a tool really changes Jira: that is a write to someone's site
-and needs the operator's go-ahead each time.
+and needs the operator's go-ahead each time. A real token does not belong in
+`--set` at all: it ends up on a running process's command line. Use
+`--set-env key=NAME`, which reads it from the environment variable `NAME`. The plan for
+the first real site is in `docs/testing.md`.
 
 ## Sending files to the list's owner
 

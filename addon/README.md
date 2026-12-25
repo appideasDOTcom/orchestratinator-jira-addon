@@ -1,6 +1,6 @@
 # Jira
 
-Lets your agents work with the issues in your Jira Cloud site: find what needs doing, file what they find, and keep each issue up to date as they go.
+Lets your agents work with the issues in your Jira Cloud site: find what needs doing, file what they find, and keep each issue up to date as they go. Jira's own screens now call an issue a **work item** and a project a **space**.
 
 This add-on is not made or endorsed by Atlassian. Jira is a trademark of Atlassian.
 
@@ -8,8 +8,8 @@ This add-on is not made or endorsed by Atlassian. Jira is a trademark of Atlassi
 
 You can ask an agent to:
 
-- **Find work.** "What is assigned to me in PROJ?" It searches with JQL, Jira's own query language, and can read any issue and its comments.
-- **File an issue.** "File a bug in PROJ for the login failure." It asks Jira which kinds of issue the project takes, and never picks a project for you.
+- **Find work.** "What is assigned to me in PROJ?" It searches with JQL, Jira's own query language (`project = "PROJ" AND assignee = currentUser()`), and can read any issue and its comments.
+- **File an issue.** "File a bug in PROJ for the login failure." It asks Jira which kinds of issue the space takes, and never picks a space for you.
 - **Comment.** "Tell them on PROJ-123 that the fix is in."
 - **Edit an issue.** It can change the summary, the description and the labels.
 - **Take an issue, or hand it on.** It can assign an issue to your account, to nobody, or to someone else by their Atlassian account id.

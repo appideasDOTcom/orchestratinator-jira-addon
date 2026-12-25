@@ -138,10 +138,10 @@ describe('the protocol', () => {
 
   test('answers calls that are open at once, each by its own id', async () => {
     const c = start(GOOD);
-    const [one, two, three] = await Promise.all([c.call('get_issue', { issue: 'EX-1' }), c.call('get_issue', { issue: 'EX-2' }), c.call('list_projects', {})]);
+    const [one, two, three] = await Promise.all([c.call('get_issue', { issue: 'EX-1' }), c.call('get_issue', { issue: 'EX-2' }), c.call('list_spaces', {})]);
     assert.match(one.text, /^EX-1 on/);
     assert.match(two.text, /^EX-2 on/);
-    assert.match(three.text, /2 projects/);
+    assert.match(three.text, /2 spaces/);
     await c.close();
   });
 
@@ -160,62 +160,65 @@ describe('check', () => {
     assert.notEqual(out.isError, true);
     assert.equal(out.content.length, 1);
     assert.ok(!out.text.includes('\n'), 'one line of text');
-    return out;
+    // An agent is handed the structured part alone, so it carries the line too.
+    const { message, ...state } = out.structuredContent;
+    assert.equal(message, out.text);
+    return { ...out, state };
   };
 
   test('ok with a working token, saying which site and which account', async () => {
     const out = await check(GOOD);
-    assert.deepEqual(out.structuredContent, { status: 'ok' });
+    assert.deepEqual(out.state, { status: 'ok' });
     assert.equal(out.text, 'Connected to good.atlassian.net as Robin Example.');
     assert.deepEqual(jira.state.requests.map((r) => `${r.method} ${r.scheme}://${r.host}${r.path}`), ['GET https://good.atlassian.net/rest/api/3/myself']);
   });
 
   test('takes the site with https:// in front and a slash behind', async () => {
-    assert.deepEqual((await check({ ...GOOD, JIRA_SITE: ' https://Good.atlassian.net/ ' })).structuredContent, { status: 'ok' });
+    assert.deepEqual((await check({ ...GOOD, JIRA_SITE: ' https://Good.atlassian.net/ ' })).state, { status: 'ok' });
   });
 
   test('a refused token is refused with the token\'s setting', async () => {
-    assert.deepEqual((await check({ ...GOOD, JIRA_API_TOKEN: 'expired-or-wrong' })).structuredContent, { status: 'refused', field: 'api_token' });
+    assert.deepEqual((await check({ ...GOOD, JIRA_API_TOKEN: 'expired-or-wrong' })).state, { status: 'refused', field: 'api_token' });
   });
 
   for (const site of ['evil.example.com', 'good.atlassian.net.evil.example', 'good.atlassian.net/x', 'user@good.atlassian.net', 'http://good.atlassian.net', 'a.b.atlassian.net', 'good.atlassian.net:8443', '']) {
     test(`a site that is not one name under atlassian.net is refused before anything is sent: "${site}"`, async () => {
-      assert.deepEqual((await check({ ...GOOD, JIRA_SITE: site })).structuredContent, { status: 'refused', field: 'site' });
+      assert.deepEqual((await check({ ...GOOD, JIRA_SITE: site })).state, { status: 'refused', field: 'site' });
       assert.equal(jira.state.requests.length, 0);
     });
   }
 
   test('a host that answers, but not as Jira, is refused with the site\'s setting', async () => {
-    assert.deepEqual((await check({ ...GOOD, JIRA_SITE: 'notjira.atlassian.net' })).structuredContent, { status: 'refused', field: 'site' });
-    assert.deepEqual((await check({ ...GOOD, JIRA_SITE: 'unknown.atlassian.net' })).structuredContent, { status: 'refused', field: 'site' });
+    assert.deepEqual((await check({ ...GOOD, JIRA_SITE: 'notjira.atlassian.net' })).state, { status: 'refused', field: 'site' });
+    assert.deepEqual((await check({ ...GOOD, JIRA_SITE: 'unknown.atlassian.net' })).state, { status: 'refused', field: 'site' });
   });
 
   test('a redirect is not followed, and reads as not Jira', async () => {
-    assert.deepEqual((await check({ ...GOOD, JIRA_SITE: 'moved.atlassian.net' })).structuredContent, { status: 'refused', field: 'site' });
+    assert.deepEqual((await check({ ...GOOD, JIRA_SITE: 'moved.atlassian.net' })).state, { status: 'refused', field: 'site' });
     assert.deepEqual(jira.state.requests.map((r) => r.host), ['moved.atlassian.net']);
   });
 
   test('no answer, a limit and an error of Jira\'s own are each unreachable, naming the host', async () => {
     for (const name of ['down', 'limited', 'broken']) {
-      assert.deepEqual((await check({ ...GOOD, JIRA_SITE: `${name}.atlassian.net` })).structuredContent, { status: 'unreachable', host: `${name}.atlassian.net` }, name);
+      assert.deepEqual((await check({ ...GOOD, JIRA_SITE: `${name}.atlassian.net` })).state, { status: 'unreachable', host: `${name}.atlassian.net` }, name);
     }
   });
 
   test('a host that never answers is unreachable inside the ten seconds a check has', async () => {
     const began = Date.now();
-    assert.deepEqual((await check({ ...GOOD, JIRA_SITE: 'slow.atlassian.net' })).structuredContent, { status: 'unreachable', host: 'slow.atlassian.net' });
+    assert.deepEqual((await check({ ...GOOD, JIRA_SITE: 'slow.atlassian.net' })).state, { status: 'unreachable', host: 'slow.atlassian.net' });
     assert.ok(Date.now() - began < 9500, `took ${Date.now() - began} ms`);
   });
 
   test('with a Cloud ID it calls api.atlassian.com and confirms the site is the same one', async () => {
     const out = await check({ ...GOOD, JIRA_CLOUD_ID: CLOUD_ID });
-    assert.deepEqual(out.structuredContent, { status: 'ok' });
+    assert.deepEqual(out.state, { status: 'ok' });
     assert.deepEqual(jira.state.requests.map((r) => `${r.method} ${r.host}${r.path}`), ['GET api.atlassian.com/rest/api/3/myself', 'GET api.atlassian.com/rest/api/3/serverInfo']);
   });
 
   test('a Cloud ID Jira does not know, one of another site, and one that is not shaped like one are each refused with its setting', async () => {
     for (const id of ['00000000-0000-0000-0000-000000000000', OTHER_CLOUD_ID, '../../rest']) {
-      assert.deepEqual((await check({ ...GOOD, JIRA_CLOUD_ID: id })).structuredContent, { status: 'refused', field: 'cloud_id' }, id);
+      assert.deepEqual((await check({ ...GOOD, JIRA_CLOUD_ID: id })).state, { status: 'refused', field: 'cloud_id' }, id);
     }
   });
 });
@@ -227,7 +230,7 @@ describe('reading', () => {
   test('search_issues sends the query to the enhanced search and lists what it found', async () => {
     const out = await c.call('search_issues', { jql: 'project = EX ORDER BY updated DESC' });
     const [request] = sent('POST', '/rest/api/3/search/jql');
-    assert.deepEqual(request.body, { jql: 'project = EX ORDER BY updated DESC', maxResults: 20, fields: ['summary', 'status', 'issuetype', 'priority', 'assignee', 'updated'] });
+    assert.deepEqual(request.body, { jql: 'project = "EX" ORDER BY updated DESC', maxResults: 20, fields: ['summary', 'status', 'issuetype', 'priority', 'assignee', 'updated'] });
     assert.deepEqual(out.text.split('\n'), [
       '3 issues on good.atlassian.net.',
       'EX-1  [To Do]  Login fails after password reset  (Bug, High, unassigned, updated 2026-12-01 23:30 UTC)',
@@ -244,6 +247,58 @@ describe('reading', () => {
     const second = await c.call('search_issues', { jql: 'project = EX', max_results: 2, next_page_token: 'page-2' });
     assert.equal(sent('POST', '/search/jql')[1].body.nextPageToken, 'page-2');
     assert.match(second.text, /^1 issue on good\.atlassian\.net\.\nEX-3/);
+    await c.close();
+  });
+
+  test('the example query agents are shown has its key in quotation marks, and works', async () => {
+    const { result } = await c.request('tools/list');
+    const { description } = result.tools.find((tool) => tool.name === 'search_issues').inputSchema.properties.jql;
+    const example = /like: (project = .+? DESC)\./.exec(description)[1];
+    assert.match(example, /^project = "PROJ" /);
+    const out = await c.call('search_issues', { jql: example });
+    assert.notEqual(out.isError, true, out.text);
+    assert.equal(sent('POST', '/search/jql')[0].body.jql, example);
+    await c.close();
+  });
+
+  for (const key of ['OR', 'AND', 'IN', 'NOT', 'EX', 'or']) {
+    test(`a bare key is put in quotation marks: ${key}`, async () => {
+      const pairs = [
+        [`project = ${key}`, `project = "${key}"`],
+        [`project=${key} AND status = "To Do"`, `project="${key}" AND status = "To Do"`],
+        [`status = Done OR project != ${key} ORDER BY updated DESC`, `status = Done OR project != "${key}" ORDER BY updated DESC`],
+        [`(project = ${key}) AND priority = High`, `(project = "${key}") AND priority = High`],
+        [`PROJECT in (${key})`, `PROJECT in ("${key}")`],
+        [`project in (ABC, ${key},"OR", 10001) order by key`, `project in ("ABC", "${key}","OR", 10001) order by key`],
+        [`project not in ( ${key} , ABC ) AND assignee = currentUser()`, `project not in ( "${key}" , "ABC" ) AND assignee = currentUser()`],
+      ];
+      for (const [written, wanted] of pairs) {
+        const out = await c.call('search_issues', { jql: written });
+        assert.notEqual(out.isError, true, `${written}: ${out.text}`);
+        assert.equal(sent('POST', '/search/jql').at(-1).body.jql, wanted);
+      }
+      await c.close();
+    });
+  }
+
+  test('everything else in a query goes to Jira as it was written', async () => {
+    const queries = [
+      'project = "OR"', "project = 'OR' AND status = Done", 'project = 10001', 'project = EMPTY', 'project is not EMPTY', 'project in (EMPTY)',
+      'project in (projectsLeadByUser())', 'project in (ABC, projectsLeadByUser())', 'project = My Team', 'project = ABC-1',
+      'summary ~ "project = OR"', "summary ~ 'project in (OR, ABC)'", 'summary ~ "say \\"project = OR\\" twice"', '"my project" = ABC', 'myproject = ABC', 'issue.project = ABC',
+      'status = Done AND labels in (ABC, DEF)', 'key = ABC-1',
+    ];
+    for (const jql of queries) {
+      await c.call('search_issues', { jql });
+      assert.equal(sent('POST', '/search/jql').at(-1).body.jql, jql);
+    }
+    await c.close();
+  });
+
+  test('a reserved word bare elsewhere is refused in Jira\'s own words, and they reach the agent', async () => {
+    const out = await c.call('search_issues', { jql: 'status = OR' });
+    assert.equal(out.isError, true);
+    assert.match(out.text, /Expecting either a value, list or function but got 'OR'\. You must surround 'OR' in quotation marks to use it as a value\. \(line 1, character 10\)$/);
     await c.close();
   });
 
@@ -309,18 +364,18 @@ describe('reading', () => {
     await c.close();
   });
 
-  test('list_projects, list_issue_types and list_transitions name what Jira offers', async () => {
-    assert.equal((await c.call('list_projects', { query: 'req' })).text, '1 project on good.atlassian.net.\nREQ  Requests');
-    assert.equal((await c.call('list_issue_types', { project: 'EX' })).text, '3 kinds of issue can be created in EX.\nBug\nTask\nSub-task  (a subtask: needs a parent)');
+  test('list_spaces, list_issue_types and list_transitions name what Jira offers', async () => {
+    assert.equal((await c.call('list_spaces', { query: 'req' })).text, '1 space on good.atlassian.net.\nREQ  Requests');
+    assert.equal((await c.call('list_issue_types', { space: 'EX' })).text, '3 kinds of issue can be created in EX.\nBug\nTask\nSub-task  (a subtask: needs a parent)');
     assert.equal((await c.call('list_transitions', { issue: 'EX-1' })).text, [
       '3 moves are open for EX-1. Name, then the status it leads to:',
       'Start Progress  ->  In Progress',
       'Resolve  ->  Done',
       'Escalate  ->  Escalated  (not available now)',
     ].join('\n'));
-    const none = await c.call('list_issue_types', { project: 'NOPE' });
+    const none = await c.call('list_issue_types', { space: 'NOPE' });
     assert.equal(none.isError, true);
-    assert.equal(none.text, 'Project NOPE was not found on good.atlassian.net, or this account may not see it.');
+    assert.equal(none.text, 'Space NOPE was not found on good.atlassian.net, or this account may not see it.');
     await c.close();
   });
 });
@@ -329,8 +384,8 @@ describe('writing', () => {
   let c;
   beforeEach(() => { c = start(GOOD); });
 
-  test('create_issue finds the kind of issue by name and files it in the project that was named', async () => {
-    const out = await c.call('create_issue', { project: 'EX', issue_type: 'bug', summary: ' Search is slow ', description: 'First line.\n\nSecond line.', labels: ['perf'], parent: 'EX-1' });
+  test('create_issue finds the kind of issue by name and files it in the space that was named, which Jira is sent as its project', async () => {
+    const out = await c.call('create_issue', { space: 'EX', issue_type: 'bug', summary: ' Search is slow ', description: 'First line.\n\nSecond line.', labels: ['perf'], parent: 'EX-1' });
     assert.equal(out.text, 'Created EX-4 (Bug) in EX on good.atlassian.net.');
     assert.deepEqual(sent('POST', '/rest/api/3/issue')[0].body, {
       fields: {
@@ -346,17 +401,17 @@ describe('writing', () => {
   });
 
   test('create_issue picks nothing when the kind of issue is not there, or is there twice', async () => {
-    const none = await c.call('create_issue', { project: 'EX', issue_type: 'Story', summary: 'x' });
+    const none = await c.call('create_issue', { space: 'EX', issue_type: 'Story', summary: 'x' });
     assert.equal(none.isError, true);
     assert.equal(none.text, 'No kind of issue is called "Story" in EX. On offer: Bug, Task, Sub-task.');
-    const twice = await c.call('create_issue', { project: 'DUP', issue_type: 'Task', summary: 'x' });
+    const twice = await c.call('create_issue', { space: 'DUP', issue_type: 'Task', summary: 'x' });
     assert.equal(twice.text, 'More than one kind of issue is called "Task" in DUP. On offer: Task, task.');
     assert.deepEqual(writes(), []);
     await c.close();
   });
 
   test('create_issue passes on the fields Jira says are missing', async () => {
-    const out = await c.call('create_issue', { project: 'REQ', issue_type: 'Task', summary: 'x' });
+    const out = await c.call('create_issue', { space: 'REQ', issue_type: 'Task', summary: 'x' });
     assert.equal(out.isError, true);
     assert.equal(out.text, 'Jira did not accept the request to create an issue in REQ (400). It said: priority: Priority is required.');
     await c.close();
@@ -436,7 +491,7 @@ describe('with a Cloud ID', () => {
   test('a Cloud ID of another site changes nothing, for every tool that writes', async () => {
     const c = start({ ...GOOD, JIRA_CLOUD_ID: OTHER_CLOUD_ID });
     const calls = {
-      create_issue: { project: 'EX', issue_type: 'Bug', summary: 'x' },
+      create_issue: { space: 'EX', issue_type: 'Bug', summary: 'x' },
       add_comment: { issue: 'EX-1', body: 'x' },
       edit_issue: { issue: 'EX-1', summary: 'x' },
       assign_issue: { issue: 'EX-1', assignee: 'me' },
@@ -462,8 +517,8 @@ describe('what it refuses to send', () => {
       ['get_issue', { issue: '../../myself' }, 'issue does not look right: The issue\'s key, like PROJ-123.'],
       ['get_issue', { issue: 12 }, 'issue must be text.'],
       ['search_issues', { jql: 'project = EX', max_results: 500 }, 'max_results must be a whole number from 1 to 50.'],
-      ['create_issue', { project: 'EX', issue_type: 'Bug', summary: 'x', labels: ['two words'] }, 'labels does not look right: Labels to put on it. A label has no spaces.'],
-      ['create_issue', { project: 'EX', issue_type: 'Bug', summary: 'x', labels: 'perf' }, 'labels must be a list.'],
+      ['create_issue', { space: 'EX', issue_type: 'Bug', summary: 'x', labels: ['two words'] }, 'labels does not look right: Labels to put on it. A label has no spaces.'],
+      ['create_issue', { space: 'EX', issue_type: 'Bug', summary: 'x', labels: 'perf' }, 'labels must be a list.'],
       ['check', { deep: true }, 'check has no argument "deep". It takes none.'],
     ];
     for (const [name, args, words] of cases) {
@@ -504,6 +559,30 @@ describe('faults an agent meets', () => {
     await failing({ ...GOOD, JIRA_SITE: 'down.atlassian.net' }, 'Could not reach down.atlassian.net.');
     await failing({ ...GOOD, JIRA_SITE: 'notjira.atlassian.net' }, 'notjira.atlassian.net answered, but not as Jira\'s API does.');
     await failing({ ...GOOD, JIRA_SITE: 'moved.atlassian.net' }, 'moved.atlassian.net answered, but not as Jira\'s API does.');
+  });
+
+  // Atlassian documents that a search, and most other reads, are answered as
+  // an anonymous visitor when the caller is not signed in: found nothing, 200.
+  for (const token of ['wrong-or-expired', 'refused-by-header', 'refused-by-400']) {
+    test(`a bad token never reads as "nothing found", with the token "${token}"`, async () => {
+      const c = start({ ...GOOD, JIRA_API_TOKEN: token });
+      const calls = [['search_issues', { jql: 'project = EX' }], ['list_spaces', {}], ['get_issue', { issue: 'EX-1' }], ['list_comments', { issue: 'EX-1' }], ['list_transitions', { issue: 'EX-1' }], ['list_issue_types', { space: 'EX' }], ['add_comment', { issue: 'EX-1', body: 'x' }]];
+      for (const [name, args] of calls) {
+        const out = await c.call(name, args);
+        assert.equal(out.isError, true, name);
+        assert.match(out.text, /^Jira refused the email and API token\./, name);
+      }
+      await c.close();
+    });
+  }
+
+  test('with a good token, a search that finds nothing says so', async () => {
+    jira.state.issues = {};
+    const c = start(GOOD);
+    const out = await c.call('search_issues', { jql: 'project = EX' });
+    assert.notEqual(out.isError, true);
+    assert.equal(out.text, 'No issues on good.atlassian.net.');
+    await c.close();
   });
 
   test('nothing it writes ever holds the token, the email or the header, and every request goes to one of its two hosts', async () => {

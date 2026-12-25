@@ -5,7 +5,7 @@
 // listed in that note as "to measure".
 import http from 'node:http';
 
-export const PORT = 47311;
+export const PORT = Number(process.env.JIRA_STAND_IN_PORT) || 47311;
 export const EMAIL = 'agent@example.com';
 export const TOKEN = 'stand-in-token-3f9a7c';
 export const CLOUD_ID = '11111111-2222-3333-4444-555555555555';
@@ -147,8 +147,19 @@ export function startStandIn() {
 
       const expected = `Basic ${Buffer.from(`${EMAIL}:${TOKEN}`).toString('base64')}`;
       if (req.headers.authorization !== expected) {
-        const locked = req.headers.authorization === `Basic ${Buffer.from(`${EMAIL}:locked-out`).toString('base64')}`;
-        return send(401, undefined, locked ? { 'X-Seraph-LoginReason': 'AUTHENTICATION_DENIED' } : {});
+        const sentToken = (token) => req.headers.authorization === `Basic ${Buffer.from(`${EMAIL}:${token}`).toString('base64')}`;
+        if (sentToken('locked-out')) return send(401, undefined, { 'X-Seraph-LoginReason': 'AUTHENTICATION_DENIED' });
+        // What Atlassian documents for operations open to anonymous access:
+        // a request that is not signed in is answered as an anonymous
+        // visitor, who on most sites may see nothing.
+        const anonymous = /^\/rest\/api\/3/.test(path) && path !== '/rest/api/3/myself';
+        const said = sentToken('refused-by-header') ? { 'X-Seraph-LoginReason': 'AUTHENTICATED_FAILED' } : {};
+        // A guess: a query that names a space the visitor may not see is a 400.
+        if (sentToken('refused-by-400') && path.endsWith('/search/jql')) return send(400, { errorMessages: ["The value 'EX' does not exist for the field 'project'."], errors: {} });
+        if (anonymous && path.endsWith('/search/jql')) return send(200, { issues: [], isLast: true }, said);
+        if (anonymous && path.endsWith('/project/search')) return send(200, { values: [], isLast: true, total: 0 }, said);
+        if (anonymous && /\/issue\//.test(path)) return send(404, notSeen, said);
+        return send(401, undefined);
       }
 
       const api = path.replace(/^\/rest\/api\/3/, '');
@@ -160,6 +171,11 @@ export function startStandIn() {
 
       if (req.method === 'POST' && api === '/search/jql') {
         if (/^\s*order by/i.test(body.jql)) return send(400, { errorMessages: ['Unbounded JQL queries are not allowed here. Please add a search restriction to your query.'], errors: {} });
+        // Seen on a real site on 2026-12-25, in these words, for a space whose key is OR.
+        // The rule for the other words, and inside a list, is taken to be the same.
+        const blanked = body.jql.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, (text) => '_'.repeat(text.length));
+        const reserved = /(?:=\s*|\bin\s*\((?:[^()]*,)?\s*)(OR|AND|NOT|IN)\b/i.exec(blanked);
+        if (reserved) return send(400, { errorMessages: [`Error in JQL Query: Expecting either a value, list or function but got '${reserved[1]}'. You must surround '${reserved[1]}' in quotation marks to use it as a value. (line 1, character ${reserved.index + reserved[0].length - reserved[1].length + 1})`], errors: {} });
         const all = Object.values(state.issues);
         const size = body.maxResults || 50;
         const from = body.nextPageToken ? Number(body.nextPageToken.replace('page-', '')) : 0;

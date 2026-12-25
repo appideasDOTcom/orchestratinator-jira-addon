@@ -60,7 +60,7 @@
       "search_issues",
       "get_issue",
       "list_comments",
-      "list_projects",
+      "list_spaces",
       "list_issue_types",
       "list_transitions",
       "create_issue",

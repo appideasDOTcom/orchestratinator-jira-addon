@@ -85,8 +85,8 @@ Formatting, mentions and attachments are lost in v1.
 | `search_issues` | `jql` (required), `max_results` (optional), `next_page_token` (optional) | A page of issues: key, summary, status, type, priority, assignee, updated. `is_last`, and `next_page_token` when there is more. | `POST /rest/api/3/search/jql` with `jql`, `fields`, `maxResults`, `nextPageToken` |
 | `get_issue` | `issue` (required) | Key, summary, description as text, status, type, priority, assignee, reporter, labels, parent, created, updated. | `GET /rest/api/3/issue/{issueIdOrKey}?fields=...` |
 | `list_comments` | `issue` (required), `start_at` (optional), `max_results` (optional) | Comments, newest first: id, author, created, body as text; `total`. | `GET /rest/api/3/issue/{issueIdOrKey}/comment?orderBy=-created` |
-| `list_projects` | `query` (optional) | Projects the account can see: key, name. | `GET /rest/api/3/project/search` |
-| `list_issue_types` | `project` (required) | The issue types that can be created in that project: id, name, whether it is a subtask. | `GET /rest/api/3/issue/createmeta/{projectIdOrKey}/issuetypes` |
+| `list_spaces` | `query` (optional) | Spaces the account can see: key, name. | `GET /rest/api/3/project/search` |
+| `list_issue_types` | `space` (required) | The issue types that can be created in that space: id, name, whether it is a subtask. | `GET /rest/api/3/issue/createmeta/{projectIdOrKey}/issuetypes` |
 | `list_transitions` | `issue` (required) | The moves open to this account from the issue's current status: transition name, the status it leads to, whether it has a screen. | `GET /rest/api/3/issue/{issueIdOrKey}/transitions` |
 
 Notes:
@@ -96,6 +96,11 @@ Notes:
   it is not used. The enhanced search needs a bounded query (a JQL with only
   `order by` is refused with 400), returns only `id` unless `fields` is sent,
   and pages by token, not by offset. A page token lasts seven days.
+- **A bare space key is put in quotation marks** before the query is sent,
+  after `project =`, `!=`, `in (...)` and `not in (...)`. A key can be a word
+  of JQL: on 2026-12-25 a real site refused `project = OR`. Quoted text,
+  numbers, `EMPTY`, `NULL`, a list holding a function, and every other part
+  go as written.
 - Search results can lag behind a write. An agent that creates an issue and
   searches at once may not see it. The tool description says so.
 - `get_issue` and others answer 404 both when the issue does not exist and
@@ -106,7 +111,7 @@ Notes:
 
 | Tool | Arguments | Returns | Request |
 |---|---|---|---|
-| `create_issue` | `project` (key, required), `issue_type` (name, required), `summary` (required), `description` (optional), `labels` (optional), `parent` (issue key, optional) | The new issue's key. | `GET .../createmeta/{projectIdOrKey}/issuetypes` to find the type's id, then `POST /rest/api/3/issue` with `fields` |
+| `create_issue` | `space` (key, required), `issue_type` (name, required), `summary` (required), `description` (optional), `labels` (optional), `parent` (issue key, optional) | The new issue's key. | `GET .../createmeta/{projectIdOrKey}/issuetypes` to find the type's id, then `POST /rest/api/3/issue` with `fields` |
 | `add_comment` | `issue` (required), `body` (required) | The comment's id and created time. | `POST /rest/api/3/issue/{issueIdOrKey}/comment` |
 | `edit_issue` | `issue` (required), and at least one of `summary`, `description`, `add_labels`, `remove_labels` | The issue's key and which fields were changed. | `PUT /rest/api/3/issue/{issueIdOrKey}` with `fields` (summary, description) and `update.labels` |
 | `assign_issue` | `issue` (required), `assignee` (required): `me`, `unassigned`, or an account id | The issue's key and who holds it now. | `PUT /rest/api/3/issue/{issueIdOrKey}/assignee` with `accountId`; `me` is the id from `GET /rest/api/3/myself`, `unassigned` is `null` |
@@ -114,16 +119,16 @@ Notes:
 
 Notes:
 
-- **Targets are named, never guessed.** `create_issue` has no default project
+- **Targets are named, never guessed.** `create_issue` has no default space
   and no default issue type; `assign_issue` has no default assignee.
   `issue_type` and `transition` are matched by name against what Jira lists
-  for that project or issue; no match, or more than one, is an error that
+  for that space or issue; no match, or more than one, is an error that
   lists the names on offer. Nothing is chosen by position.
 - **Tool and argument names are words a person reads.** A permission prompt
   shows the tool's name and every argument on one line, cut at 300
   characters. That is why arguments carry names and keys, not internal ids,
   and why each tool lists its short arguments first and its body text last:
-  the issue, the project and the labels are read before a long description
+  the issue, the space and the labels are read before a long description
   runs off the end.
 - **Every write result says where it went**: the site's host, so an agent's
   transcript shows which Jira was changed. It does not name the account,
@@ -137,7 +142,7 @@ Notes:
   and the account's permissions. A transition whose screen has a required
   field (a resolution, for example) is refused in v1 with the field's name;
   filling transition screens is a later addition.
-- `create_issue`: a project can require fields beyond summary. Jira answers
+- `create_issue`: a space can require fields beyond summary. Jira answers
   400 with an `errors` object naming each field; the tool passes those names
   through in plain words. Reading required fields ahead of time
   (`GET .../createmeta/{projectIdOrKey}/issuetypes/{issueTypeId}`) is a later
@@ -209,9 +214,14 @@ Design consequences:
   Most other operations are marked in the file as open to anonymous access. A
   request that reaches them without working credentials could be answered as
   an anonymous visitor (an empty search, a 404) instead of a 401, which would
-  read as "no work" when the truth is "not signed in". The connector always
-  sends the header. Whether a wrong or expired token on those operations is a
-  401 or an anonymous answer is **to measure**.
+  read as "no work" when the truth is "not signed in". Atlassian's
+  support article "Jira Cloud: JQL search REST API returns 200 OK without API
+  token" says a search with no token does exactly that, by design; that a bad
+  token is treated the same is reported by users and is **to measure**. So
+  when a search or the list of spaces comes back empty, or Jira answers 400,
+  403 or 404, the connector asks `/myself` before passing it on, and reports
+  a refused token if that is refused. The header `x-seraph-loginreason:
+  AUTHENTICATED_FAILED` on any answer is read the same way.
 - **An expired token is expected to look the same as a wrong one**: 401. The
   token page does not say what the caller sees, so this is **to measure**.
   The tool cannot tell "wrong", "expired" and "revoked" apart from a 401
@@ -240,20 +250,22 @@ Design consequences:
 
 | Field | Plan |
 |---|---|
-| `id`, `name` | `jira`, "Jira". What a public list requires for another company's product name is not ruled yet. No Atlassian logo is used as the icon. |
+| `id`, `name` | `jira`, "Jira". The public list allows another company's name and not its logo (ruled 2026-12-25), so the icon is a mark of this add-on's own. |
 | `license` | MIT, unless the repository's owner says otherwise. |
 | `author` | "APP(ideas)", `https://appideas.com`, to be confirmed. |
 | `sites` | `atlassian.net` and `api.atlassian.com` |
 | Tools | The twelve above, `check` among them and named as the health check. |
-| A window | None for now; whether there will be one is undecided. |
+| A window | None: the first version is tools only (ruled 2026-12-25). |
 | Setting wording | A description is shown only as a tooltip, and a title is used in the app's own sentences ("Cloud ID was refused"), so it stays the bare noun. Who needs a setting goes in the label of its help link, which is always on screen: the Cloud ID's reads "Find it (scoped tokens only)". |
 
 ## Open points
 
 1. Whether "respond" is read rightly (above).
-2. Where the captured OpenAPI file lives. Code will be pinned to the copy
-   whose checksum is above. It is 2.5 MB, and whether Atlassian's terms allow
-   a copy in a public repository has not been checked.
+2. Whether the captured OpenAPI file may be in this public repository.
+   Atlassian's terms have not been checked for it, so the copy whose checksum
+   is above is kept in `.captures/`, which git ignores, and is not published.
+   Atlassian replaces the file at its address, so a new download will not
+   match the checksum.
 3. The **to measure** items, which need a Jira site. Seven:
    1. a wrong token on an operation open to anonymous access;
    2. an expired token;
@@ -263,14 +275,25 @@ Design consequences:
       Which status came back was not recorded;
    4. a scoped token missing a scope;
    5. a wrong Cloud ID;
-   6. whether `create_issue` may name the project by key, as it does
-      (`fields.project.key`): Atlassian's example sends the project's id;
+   6. settled 2026-12-25: `create_issue` may name the project by key
+      (`fields.project.key`);
    7. which scope names the token page offers for a token with scopes. The
       add-on's README gives the three names the OpenAPI file lists per
       operation.
-4. A default query for "my work". The agent supplies JQL in v1. Any example
-   JQL in a tool description must first be checked against Atlassian's JQL
-   reference, which is not in the OpenAPI file.
+4. A default query for "my work". The agent supplies JQL in v1. The one
+   example in a tool description, `project = "PROJ" AND status = "To Do" ORDER
+   BY updated DESC`, was held to Atlassian's documents on 2026-12-24, part by
+   part: the OpenAPI file gives `project = SSP AND issuetype = Bug` and an
+   `order by ... desc`, and the JQL fields page gives `status` by name with
+   `=`, `updated` as a field, and quote marks round a value with a space.
+   The whole query has not been run.
 5. Whether the issue's web address (`https://<site>/browse/<key>`) is a
-   documented form that a tool may return. Until checked, tools return the key
-   and the API's own `self` address.
+   documented form that a tool may return. Until checked, tools return the
+   key alone.
+6. Atlassian's words are changing. Its JQL page now says "work item" for issue
+   and "space" for project, while the REST API still says issue and project.
+   Decided 2026-12-25: a tool, argument or message says **space**, because
+   Jira's screens do. JQL keeps `project =`, which that page says still works;
+   it also says some new-word queries may not yet. **Issue** stays, and the
+   add-on's README says it is a work item on screen. Whether people read
+   "issue" easily is to be seen on the first real site.

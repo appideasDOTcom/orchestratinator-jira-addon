@@ -59,7 +59,8 @@ function clip(text, max) {
 
 const result = (text, structured) => ({
   content: [{ type: 'text', text: clip(text, RESULT_MAX) }],
-  ...(structured ? { structuredContent: structured } : {}),
+  // An agent handed both is shown only the structured part, so it says it all.
+  ...(structured ? { structuredContent: { ...structured, message: text } } : {}),
 });
 const failure = (text) => ({ content: [{ type: 'text', text: clip(text, RESULT_MAX) }], isError: true });
 
@@ -128,15 +129,28 @@ function jiraWords(data) {
   return clip(words.join(' '), 1500);
 }
 
+function tokenFault(headers) {
+  const locked = /AUTHENTICATION_DENIED/i.test(headers.get('x-seraph-loginreason') || '');
+  return new Fault('token', `Jira refused the email and API token. The token may be wrong, expired or revoked.${locked ? ' Jira may want a sign-in through a browser first.' : ''} A person has to fix this in the add-on's settings.`);
+}
+
+// Jira answers most requests as an anonymous visitor when the token is no
+// good: a search finds nothing and an issue is "not found", with no word of
+// the token. So an answer that found nothing, or refused the request, is not
+// passed on until Jira has said who is asking. This one request has no anonymous answer.
+async function signedIn(budget) {
+  const me = await request(budget, 'GET', '/rest/api/3/myself');
+  if (me.status === 401 || me.status === 403) throw tokenFault(me.headers);
+  if (me.status === 429 || me.status >= 500) throw refuse(me, 'read its own account');
+  if (me.status !== 200 || !me.data || typeof me.data.accountId !== 'string') throw new Fault('place', `${HOST} answered, but not as Jira's API does.`);
+}
+
 // Turns an answer that is not a success into a Fault. `doing` finishes the
 // sentence "this account may not ..."; `missing` is what a 404 means here.
 function refuse(response, doing, missing) {
   const { status, headers, data } = response;
   const words = jiraWords(data);
-  if (status === 401) {
-    const locked = /AUTHENTICATION_DENIED/i.test(headers.get('x-seraph-loginreason') || '');
-    return new Fault('token', `Jira refused the email and API token. The token may be wrong, expired or revoked.${locked ? ' Jira may want a sign-in through a browser first.' : ''} A person has to fix this in the add-on's settings.`);
-  }
+  if (status === 401) return tokenFault(headers);
   if (status === 429) {
     const wait = Number.parseInt(headers.get('retry-after') || '', 10);
     return new Fault('unreachable', `Jira is limiting requests.${Number.isFinite(wait) && wait >= 0 ? ` Try again in ${wait} seconds.` : ' Try again later.'}`);
@@ -151,11 +165,32 @@ function refuse(response, doing, missing) {
 
 async function ask(budget, method, path, { query, body, doing, missing } = {}) {
   const response = await request(budget, method, path, query, body);
+  // Jira may also say it in a header, beside an answer that looks like a success.
+  if (/AUTHENTICATED_FAILED/i.test(response.headers.get('x-seraph-loginreason') || '')) throw tokenFault(response.headers);
+  if ([400, 403, 404].includes(response.status)) await signedIn(budget);
   if (response.status < 200 || response.status >= 300) throw refuse(response, doing, missing);
   if (response.status !== 204 && (response.data === null || typeof response.data !== 'object')) {
     throw new Fault('place', `${HOST} answered, but not as Jira's API does.`);
   }
   return response.data;
+}
+
+// A space's key can be a word of JQL (OR, IN, NOT), and Jira refuses such a
+// word bare. This puts quotation marks round a bare key in the plain cases:
+// project = KEY, project != KEY, project in (KEY, ...), project not in (...).
+// Anything already in quotation marks, a function, a number, EMPTY and NULL,
+// and every other part of the query go to Jira as they were written.
+const QUOTED = String.raw`"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'`;
+const BARE_KEY = /^(?!(?:empty|null)$)[a-z][a-z0-9_]*$/i;
+const PROJECT_IS = new RegExp(String.raw`${QUOTED}|(?<![\w.\]-])(project\s*!?=\s*)([a-z][a-z0-9_]*)(?=\s*(?:$|\)|&&|\|\||(?:and|or|order)\b))|(?<![\w.\]-])(project\s+(?:not\s+)?in\s*\()((?:${QUOTED}|[^"'()])*)(?=\))`, 'gi');
+const LIST_PART = new RegExp(String.raw`${QUOTED}|[^,"']+`, 'g');
+function quoteKeys(jql) {
+  const quote = (word) => (BARE_KEY.test(word) ? `"${word}"` : word);
+  return jql.replace(PROJECT_IS, (whole, is, key, within, list) => {
+    if (is) return is + quote(key);
+    if (within) return within + list.replace(LIST_PART, (part) => part.replace(part.trim(), () => quote(part.trim())));
+    return whole;
+  });
 }
 
 const issuePath = (issue) => `/rest/api/3/issue/${encodeURIComponent(issue)}`;
@@ -216,7 +251,9 @@ const named = (thing, otherwise) => (thing && typeof thing === 'object' && (thin
 // text last: what is being changed is read before how.
 
 const ISSUE = { type: 'string', description: 'The issue\'s key, like PROJ-123.', pattern: '^[A-Za-z][A-Za-z0-9_]*-[0-9]+$', maxLength: 80 };
-const PROJECT = { type: 'string', description: 'The project\'s key, like PROJ.', pattern: '^[A-Za-z][A-Za-z0-9_]*$', maxLength: 50 };
+// Jira's own screens say "space" for what its API and its query language
+// still call a project. People read "space"; Jira is sent "project".
+const SPACE = { type: 'string', description: 'The key of the space (Jira\'s API calls it a project), like PROJ.', pattern: '^[A-Za-z][A-Za-z0-9_]*$', maxLength: 50 };
 const TEXT = (description, maxLength) => ({ type: 'string', description, minLength: 1, maxLength });
 const LABELS = (description) => ({ type: 'array', description, items: { type: 'string', pattern: '^\\S+$', maxLength: 255 }, maxItems: 20 });
 const schema = (properties, required) => ({ type: 'object', properties, required: required || [], additionalProperties: false });
@@ -231,9 +268,9 @@ const TOOLS = [
   },
   {
     name: 'search_issues',
-    description: 'Find issues with a JQL query. Jira needs a query that narrows the search, such as a project, an assignee or a status: one that only sorts is refused. Returns each issue\'s key, summary, status, type, priority, assignee and last update. An issue created or changed a moment ago may not show yet.',
+    description: 'Find issues with a JQL query. Jira needs a query that narrows the search, such as a space, an assignee or a status: one that only sorts is refused. Returns each issue\'s key, summary, status, type, priority, assignee and last update. An issue created or changed a moment ago may not show yet.',
     inputSchema: schema({
-      jql: TEXT('The JQL query, like: project = PROJ AND status = "To Do" ORDER BY updated DESC', 4000),
+      jql: TEXT('The JQL query. A space is called project in it, like: project = "PROJ" AND status = "To Do" ORDER BY updated DESC. Always put a key or a name in quotation marks: some, such as OR, are words of JQL itself and are refused without them.', 4000),
       max_results: { type: 'integer', description: 'How many issues to return, 1 to 50. 20 when left out.', minimum: 1, maximum: 50 },
       next_page_token: TEXT('For the next page: the token the page before returned.', 2000),
     }, ['jql']),
@@ -256,15 +293,15 @@ const TOOLS = [
     annotations: READS,
   },
   {
-    name: 'list_projects',
-    description: 'List the Jira projects this account can see, with their keys.',
-    inputSchema: schema({ query: TEXT('Only projects whose name or key contains this text.', 200) }),
+    name: 'list_spaces',
+    description: 'List the Jira spaces (once called projects) this account can see, with their keys.',
+    inputSchema: schema({ query: TEXT('Only spaces whose name or key contains this text.', 200) }),
     annotations: READS,
   },
   {
     name: 'list_issue_types',
-    description: 'List the kinds of issue that can be created in a project, such as Bug or Task.',
-    inputSchema: schema({ project: PROJECT }, ['project']),
+    description: 'List the kinds of issue that can be created in a space, such as Bug or Task.',
+    inputSchema: schema({ space: SPACE }, ['space']),
     annotations: READS,
   },
   {
@@ -275,15 +312,15 @@ const TOOLS = [
   },
   {
     name: 'create_issue',
-    description: 'File a new issue in a project. Use list_issue_types for the kinds a project takes. A project may require more fields than these; Jira then names them.',
+    description: 'File a new issue in a space. Use list_issue_types for the kinds a space takes. A space may require more fields than these; Jira then names them.',
     inputSchema: schema({
-      project: PROJECT,
+      space: SPACE,
       issue_type: TEXT('The kind of issue by name, like Bug or Task.', 100),
       summary: TEXT('The one-line title.', 255),
       parent: { ...ISSUE, description: 'The key of the issue this one belongs under, like PROJ-100.' },
       labels: LABELS('Labels to put on it. A label has no spaces.'),
       description: TEXT('The body, as plain text. Each line becomes a paragraph.', 30000),
-    }, ['project', 'issue_type', 'summary']),
+    }, ['space', 'issue_type', 'summary']),
   },
   {
     name: 'add_comment',
@@ -403,7 +440,7 @@ const RUN = {
   async search_issues(args, budget) {
     const data = await ask(budget, 'POST', '/rest/api/3/search/jql', {
       body: {
-        jql: args.jql,
+        jql: quoteKeys(args.jql),
         maxResults: args.max_results || 20,
         fields: ['summary', 'status', 'issuetype', 'priority', 'assignee', 'updated'],
         ...(args.next_page_token ? { nextPageToken: args.next_page_token } : {}),
@@ -411,6 +448,7 @@ const RUN = {
       doing: 'search for issues',
     });
     const issues = Array.isArray(data.issues) ? data.issues : [];
+    if (!issues.length) await signedIn(budget);
     const lines = issues.map(issueLine);
     const more = typeof data.nextPageToken === 'string' && data.nextPageToken && data.isLast !== true;
     lines.unshift(`${issues.length === 0 ? 'No issues' : issues.length === 1 ? '1 issue' : `${issues.length} issues`} on ${SITE}${more ? ', and there are more' : ''}.`);
@@ -455,21 +493,22 @@ const RUN = {
     return result(lines.join('\n'));
   },
 
-  async list_projects(args, budget) {
+  async list_spaces(args, budget) {
     const data = await ask(budget, 'GET', '/rest/api/3/project/search', {
       query: { maxResults: 50, orderBy: 'key', ...(args.query ? { query: args.query } : {}) },
-      doing: 'list projects',
+      doing: 'list spaces',
     });
-    const projects = Array.isArray(data.values) ? data.values : [];
-    const lines = projects.map((project) => `${project.key}  ${project.name || ''}`);
-    lines.unshift(`${projects.length} ${projects.length === 1 ? 'project' : 'projects'} on ${SITE}${data.isLast === false ? ', and there are more: narrow it with query' : ''}.`);
+    const spaces = Array.isArray(data.values) ? data.values : [];
+    if (!spaces.length) await signedIn(budget);
+    const lines = spaces.map((space) => `${space.key}  ${space.name || ''}`);
+    lines.unshift(`${spaces.length} ${spaces.length === 1 ? 'space' : 'spaces'} on ${SITE}${data.isLast === false ? ', and there are more: narrow it with query' : ''}.`);
     return result(lines.join('\n'));
   },
 
   async list_issue_types(args, budget) {
-    const types = await issueTypesOf(budget, args.project);
+    const types = await issueTypesOf(budget, args.space);
     const lines = types.map((type) => `${type.name}${type.subtask ? '  (a subtask: needs a parent)' : ''}`);
-    lines.unshift(`${types.length} ${types.length === 1 ? 'kind' : 'kinds'} of issue can be created in ${args.project}.`);
+    lines.unshift(`${types.length} ${types.length === 1 ? 'kind' : 'kinds'} of issue can be created in ${args.space}.`);
     return result(lines.join('\n'));
   },
 
@@ -483,18 +522,18 @@ const RUN = {
 
   async create_issue(args, budget) {
     await sameSite(budget);
-    const types = await issueTypesOf(budget, args.project);
-    const type = byName(types, args.issue_type, (t) => t.name, 'kind of issue', `in ${args.project}`);
-    const fields = { project: { key: args.project }, issuetype: { id: String(type.id) }, summary: args.summary.trim() };
+    const types = await issueTypesOf(budget, args.space);
+    const type = byName(types, args.issue_type, (t) => t.name, 'kind of issue', `in ${args.space}`);
+    const fields = { project: { key: args.space }, issuetype: { id: String(type.id) }, summary: args.summary.trim() };
     if (args.description) fields.description = toDocument(args.description);
     if (args.labels && args.labels.length) fields.labels = args.labels;
     if (args.parent) fields.parent = { key: args.parent };
     const made = await ask(budget, 'POST', '/rest/api/3/issue', {
       body: { fields },
-      doing: `create an issue in ${args.project}`,
-      missing: `Project ${args.project} was not found on ${SITE}, or this account may not see it.`,
+      doing: `create an issue in ${args.space}`,
+      missing: `Space ${args.space} was not found on ${SITE}, or this account may not see it.`,
     });
-    return result(`Created ${made.key} (${type.name}) in ${args.project} on ${SITE}.`);
+    return result(`Created ${made.key} (${type.name}) in ${args.space} on ${SITE}.`);
   },
 
   async add_comment(args, budget) {
@@ -571,14 +610,14 @@ const RUN = {
   },
 };
 
-// The kinds of issue a project takes. Jira gives them a page at a time.
-async function issueTypesOf(budget, project) {
+// The kinds of issue a space takes. Jira gives them a page at a time.
+async function issueTypesOf(budget, space) {
   const types = [];
   for (let page = 0; page < 4; page += 1) {
-    const data = await ask(budget, 'GET', `/rest/api/3/issue/createmeta/${encodeURIComponent(project)}/issuetypes`, {
+    const data = await ask(budget, 'GET', `/rest/api/3/issue/createmeta/${encodeURIComponent(space)}/issuetypes`, {
       query: { startAt: types.length, maxResults: 50 },
-      doing: `read the kinds of issue in ${project}`,
-      missing: `Project ${project} was not found on ${SITE}, or this account may not see it.`,
+      doing: `read the kinds of issue in ${space}`,
+      missing: `Space ${space} was not found on ${SITE}, or this account may not see it.`,
     });
     const got = Array.isArray(data.issueTypes) ? data.issueTypes : [];
     types.push(...got);
