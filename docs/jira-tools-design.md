@@ -297,3 +297,10 @@ Design consequences:
    it also says some new-word queries may not yet. **Issue** stays, and the
    add-on's README says it is a work item on screen. Whether people read
    "issue" easily is to be seen on the first real site.
+7. Two ways to make the settings simpler, kept for if signing in at Atlassian
+   (`docs/hosted-tools-design.md`) fails. Neither is built:
+   - drop the Cloud ID field: when the site refuses the token, read the ID from
+     `https://<site>.atlassian.net/_edge/tenant_info`, which Atlassian's
+     support article on finding a Cloud ID gives, and try `api.atlassian.com`;
+   - take any address copied from Jira as the site, keeping only its host and
+     still refusing one that is not a single name under `atlassian.net`.

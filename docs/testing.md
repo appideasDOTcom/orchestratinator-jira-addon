@@ -41,7 +41,7 @@ node tools/check.mjs
 npm run test:breakages
 ```
 
-breaks the connector sixteen ways, one at a time, in temporary copies, and runs the tests on each. It ends with 1 if any break leaves every row green, and stops if a break no longer applies to the connector. It takes about a minute, four runs at a time, on ports 47312 to 47315. On 2026-12-25 (Node 24.22.2) all sixteen were caught:
+breaks the connector seventeen ways, one at a time, in temporary copies, and runs the tests on each. It ends with 1 if any break leaves every row green, and stops if a break no longer applies to the connector. It takes about a minute, four runs at a time, on ports 47312 to 47315. On 2026-12-25 (Node 24.22.2) all seventeen were caught:
 
 | Breakage | Rows that failed |
 |---|---|
@@ -51,6 +51,7 @@ breaks the connector sixteen ways, one at a time, in temporary copies, and runs 
 | The example query leaves the key unquoted | 1 |
 | A bare key is sent bare | 7 |
 | A key inside quoted text is changed | 1 |
+| The check's line is missing from its structured answer | 17 |
 | A redirect is followed | 1 |
 | The token appears in an error's words | 1 |
 | Any host is taken as the site | 8 |
@@ -74,9 +75,9 @@ breaks the connector sixteen ways, one at a time, in temporary copies, and runs 
 
 | 2026-12-25 | 24.22.2 | 51 rows, 51 pass | clean | "Jira 0.1.0 (jira): 12 tools. Nothing wrong." | `jira-0.1.0.tgz`, 13661 bytes, sha256 `25caf7875ae3a58a97cb86d84b75208314c4ef311ec33bd11fb4e26877ee71ad` | "1 add-on. Nothing wrong." |
 
-| 2026-12-25, later | 24.22.2 | 60 rows, 60 pass | clean | "Jira 0.1.0 (jira): 12 tools. Nothing wrong." | `jira-0.1.0.tgz`, 14270 bytes, sha256 `069c4c94ff710acea3df0389677827730592955bbc88a6a609975fb1bb5f815e` | "1 add-on. Nothing wrong." |
+| 2026-12-25, later | 24.22.2 | 60 rows, 60 pass | clean | "Jira 0.1.0 (jira): 12 tools. Nothing wrong." | `jira-0.1.0.tgz`, 14341 bytes, sha256 `bcf17a37e03ab1bbb42f17df3a8dbfb2a3b87c13bda9079341edfaebacebf6e8` | "1 add-on. Nothing wrong." |
 
-The second row is the folder after body text was moved last in each tool's arguments; the added test row was seen to fail with the old order put back. The third row changes only the wording of the Cloud ID setting. The fifth is the folder as it now stands: a bare space key in a search is put in quotation marks. In the fourth, a bad token no longer reads as "nothing found", and what Jira's screens call a space is called one here.
+The second row is the folder after body text was moved last in each tool's arguments; the added test row was seen to fail with the old order put back. The third row changes only the wording of the Cloud ID setting. The fifth is the folder as it now stands: a bare space key in a search is put in quotation marks, and the check's structured answer carries its line of text as `message`, since an agent handed both is shown only the structured part. It also has the icon drawn for the Add-ons screen's cards. In the fourth, a bad token no longer reads as "nothing found", and what Jira's screens call a space is called one here.
 
 ## In the app
 

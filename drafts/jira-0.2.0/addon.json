@@ -11,7 +11,7 @@
   "license": "MIT",
   "icon": "icon.svg",
   "sites": [
-    "mcp.atlassian.com"
+    "atlassian.com"
   ],
   "server": {
     "type": "remote",

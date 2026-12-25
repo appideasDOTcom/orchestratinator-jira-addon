@@ -21,7 +21,9 @@ None of its tools deletes an issue. When an agent changes labels, it sends the w
 
 ## Set it up
 
-Press **Sign in**. Your browser opens Atlassian's page. Choose the site your agents should use and accept. There is no address, email or token to type.
+Press **Add and sign in**. Your browser opens Atlassian's page. Choose the site your agents should use and accept. There is no address, email or token to type.
+
+If its card later shows **Sign in**, you are no longer signed in. Press it to do the same again.
 
 The agents act as you, and can see and change what you can in Jira on the sites you chose.
 
@@ -31,7 +33,10 @@ It works with Jira Cloud only.
 
 ## What it connects to
 
-**`mcp.atlassian.com`**, Atlassian's server for AI agents. It receives whatever the agent asked for: a search, an issue's key, the text of a new issue or comment. Signing in happens on Atlassian's own pages, in your browser.
+**`atlassian.com`**, at two addresses:
+
+- **`auth.atlassian.com`**, where you sign in, in your browser.
+- **`mcp.atlassian.com`**, Atlassian's server for AI agents. It receives whatever the agent asked for: a search, an issue's key, the text of a new issue or comment.
 
 This add-on holds no program of its own. Atlassian can change what its tools do without a new version of this add-on.
 

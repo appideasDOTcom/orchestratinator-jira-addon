@@ -52,13 +52,18 @@ As of 2026-12-25, and expected to change quickly:
   real site**. The space's key was OR, a word of JQL. The operator's verdict:
   "Functionally, I think you nailed it" (19581). A refused token, tokens with
   scopes and the Cloud ID are untried. `docs/testing.md` has the results.
-- **The fifth submission, still 0.1.0, is made and held** in `.scratch/` until
-  `coordinator-2` asks for it (19581). It quotes a bare space key in a search.
-- **The settings are to get simpler** (operator, relayed in 19581): fewer
-  things to type, without touching the service or core, since this add-on is
-  the example of an acceptable public submission. Proposed in 19582 and **not
-  to be built until `coordinator-2` says**: look the Cloud ID up and drop its
-  field; take any address copied from Jira as the site.
+- **The next version signs in at Atlassian instead** (operator, 2026-12-25:
+  "Build Sign in"). 0.2.0 has no program of its own: it gives agents
+  Atlassian's own hosted tools from `mcp.atlassian.com`, with no site, email,
+  token or Cloud ID to type. The draft is `drafts/jira-0.2.0/`; why it names
+  the tools it does is in `docs/hosted-tools-design.md`. Nothing has checked
+  or run it. Hold it as a draft until the kit can check that kind, and add to
+  its README what Remove does when `coordinator-2` says it runs (19593).
+- **`addon/` stays at 0.1.0, the fifth submission, finished and kept**
+  (`coordinator-2`): it is the worked example of an add-on with a program, and
+  what we go back to if Sign in fails. Do not turn it into 0.2.0. Its
+  settings are not to be simplified; the two ideas for that are in
+  `docs/jira-tools-design.md`.
 - **This agent also wrote part of the kit**, at `coordinator-2`'s request
   (19392, placed in 19394): the template's connector as it now stands, and
   `tools/call.mjs` and `tools/stand-in.cjs`. They are the list's files now,
@@ -102,7 +107,9 @@ As of 2026-12-25, and expected to change quickly:
   finding.
 - **An add-on may use another company's name, and not its logo** (operator,
   2026-12-25, relayed in 19527: "Name yes, logo no"). So the name "Jira" and
-  id `jira` stand, and `icon.svg` must stay a mark of our own.
+  id `jira` stand, and `icon.svg` must stay a mark of our own. The
+  one in both versions is the company designer's; it has a coloured ground
+  because it fills a 64-pixel tile on the add-on's card.
 - **Rulings from `coordinator-2` (19345, 19353), each still to be confirmed
   by the operator:** licence MIT; author
   "APP(ideas)", `https://appideas.com`; "respond" means acting on an issue

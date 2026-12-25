@@ -21,6 +21,8 @@ What it does not do: delete anything, fill in the extra fields some workflow mov
 
 ## Set it up
 
+Press **Settings** on its card and fill these in:
+
 | Setting | What to put there |
 |---|---|
 | **Jira site** | Your Jira Cloud address, like `your-team.atlassian.net` |
