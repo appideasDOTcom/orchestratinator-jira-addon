@@ -64,6 +64,10 @@ As of 2026-12-25, and expected to change quickly:
   two with a condition (`unless`, 19659): changing a comment asks, adding one
   does not, and a move that carries `update` asks. `editJiraIssue` needs
   none, since History keeps a description's old text (19684).
+- **A guest on a floor can have its agents use Jira as the person who signed
+  in.** The operator ruled that this stays (19724). The README warns of it; that
+  part is newer than submission 8 and goes with the next pack, whenever one is
+  needed.
 - **Submission 8 is the current one**, sent 2026-12-25: 0.2.0, with the
   description in the operator's words. 0.2.0 has worked on the operator's real
   site.
