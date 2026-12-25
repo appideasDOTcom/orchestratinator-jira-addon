@@ -56,20 +56,17 @@ As of 2026-12-25, and expected to change quickly:
   "Build Sign in"). 0.2.0 has no program of its own: it gives agents
   Atlassian's own hosted tools from `mcp.atlassian.com`, with no site, email,
   token or Cloud ID to type. It is `drafts/jira-0.2.0/`; why it names
-  the tools it does is in `docs/hosted-tools-design.md`. The updated kit's
-  `validate`, `pack` and `check` pass on it, and it was sent as the sixth
-  submission on 2026-12-25. The operator's **first real sign-in is under
-  way** (19645): signed in, all 13 tools reached the agent, an issue created
-  and edited. The rest is to come; `docs/testing.md` has it.
+  the tools it does is in `docs/hosted-tools-design.md`. What was seen on the
+  real site is in `docs/testing.md`.
 - **Expected tool calls do not ask each time** (operator, relayed in 19657):
   `server.everyday` names them, for an add-on from the public list only. A tool
   that does what cannot be undone never goes in it. The draft names all 13,
   two with a condition (`unless`, 19659): changing a comment asks, adding one
-  does not, and a move that carries `update` asks. Submission 7 had this, and the
-  operator has had it in the app. **Submission 8 is packed and held** (19675):
-  the same with a shorter description, in the operator's words. It is sent once
-  `coordinator-2` says whether OR-3's History keeps the old description; if
-  not, `editJiraIssue` leaves the list first.
+  does not, and a move that carries `update` asks. `editJiraIssue` needs
+  none, since History keeps a description's old text (19684).
+- **Submission 8 is the current one**, sent 2026-12-25: 0.2.0, with the
+  description in the operator's words. 0.2.0 has worked on the operator's real
+  site.
 - **The README says nothing of what Remove does at Atlassian**: whether it ends
   the access there has not been shown (19675). Signing in again after a Remove
   works.

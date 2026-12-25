@@ -153,7 +153,14 @@ Under way on 2026-12-25, by the site's owner in a test copy of the app, reported
 - An issue was created and then edited.
 - The permission lines read `CreateJiraIssue: cloudId: "<site id>", projectKey: "OR", issueType: "Task", summary: "...", description: "..."` and `EditJiraIssue: cloudId: "<site id>", issueIdOrKey: "OR-3", fields: [{"name":"Summary","value":"..."}, ...]`. The site appears only as an id, never by name.
 
-Not reported yet: comment, label, moves, both searches, Remove and adding again.
+Later the same day, with the folder that has `server.everyday` (below), added from a stand-in list:
+
+- Six calls in one message ran and none asked. Changing an existing comment asked once, with Yes and No only.
+- The first search failed, because the space's key, OR, is a word of JQL. The agent put it in quotation marks by itself and went on.
+- After Remove, adding the add-on again and choosing a site worked. Whether Remove ends the access at Atlassian was not shown.
+- An issue's History shows a description's old text, so an edit can be put back by hand.
+
+Not reported: adding a label while keeping the first one, and each of the 19 steps on its own.
 
 The folder itself passes the list's tools: on 2026-12-25 (Node 24.22.2) `validate` said "Jira 0.2.0 (jira): 13 tools. Nothing wrong.", `pack` made `jira-0.2.0.tgz`, 2573 bytes, sha256 `5748bee2ee3ec7a7f896406f4b9ee633423571e8f640455febdb68d66cad9b13`, and `check` said "1 add-on. Nothing wrong." None of these signs in or calls a tool.
 
@@ -186,4 +193,6 @@ The tools in 3, 4, 11 and 13 are only in the server's longer list, so they show 
 |---|---|---|---|---|
 | 2026-12-25 | `server.everyday` with 13 tools, two of them conditional; the README's part on it | "Jira 0.2.0 (jira): 13 tools. Nothing wrong.", then "Runs without asking:" and all 13 | `jira-0.2.0.tgz`, 2934 bytes, sha256 `a0b3f7d5c29ffd4be79da870f86452c84007243addb60d17c696622d5d6738cd` | "1 add-on. Nothing wrong." |
 
-The tools cannot read the argument names a remote server takes. The four in `unless` were held to the schemas the server itself answered with on 2026-12-25: all four are there, none is required, and both schemas refuse an argument they do not list. This folder has not been in the app.
+The tools cannot read the argument names a remote server takes. The four in `unless` were held to the schemas the server itself answered with on 2026-12-25: all four are there, none is required, and both schemas refuse an argument they do not list. This folder was then used on the real site (above).
+
+Submission 8, the same day, changes only the description: `jira-0.2.0.tgz`, 2924 bytes, sha256 `81cd1cd981a673c6349f1ab57c6d56daae1eeeb77afbd77e0c11cb3a057a6066`. `validate`, `pack` and `check` say the same.

@@ -54,13 +54,13 @@ All thirteen are named, two of them with a condition: an entry `{ "tool": ..., "
 
 The names are from the server's own schemas, which take no argument they do not list. **Not covered**: a comment on a service desk space with `jsmCommentType` left out. The tool says that gives "existing Jira behavior"; whether that is visible to the customer was not found.
 
-A field's old value is in the issue's history. For the description that is **not confirmed**; if it is not there, `editJiraIssue` comes out too.
+`editJiraIssue` needs no condition: an issue's History keeps each field's old value, the description's included (seen on a real site, 2026-12-25).
 
 ## Open points
 
 1. Settled 2026-12-25: `?tools=all` answers and holds the four documented names. A permission line names the site only by its id, so a person with two sites cannot tell from it which one is meant.
-2. Whether a search with a bare key that is a word of JQL (`project = OR`) is refused there too. The server's own example leaves the key bare.
+2. Settled 2026-12-25: a search with a bare key that is a word of JQL (`project = OR`) is refused there too. The agent then quoted the key by itself.
 3. Whether sign-in works without `read:me` and `read:account`, which the pages read do not mention.
 4. Companies: Atlassian documents that an administrator has to allow the domain of a tool that is not one of its partners, and lists a blocked localhost redirect among the faults.
-5. How a person takes back the access they gave. Remove is to do it (above); the README must say so once it runs.
+5. How a person takes back the access they gave. Whether Remove ends it at Atlassian has not been shown, so the README does not say.
 6. Atlassian can change the tools without a new version of this add-on.
