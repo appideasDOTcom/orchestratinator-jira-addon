@@ -60,14 +60,19 @@ As of 2026-12-25, and expected to change quickly:
   `validate`, `pack` and `check` pass on it, and it was sent as the sixth
   submission on 2026-12-25. The operator's **first real sign-in is under
   way** (19645): signed in, all 13 tools reached the agent, an issue created
-  and edited. The rest is to come; `docs/testing.md` has it. Its README says what Remove does only once that is seen.
+  and edited. The rest is to come; `docs/testing.md` has it.
 - **Expected tool calls do not ask each time** (operator, relayed in 19657):
   `server.everyday` names them, for an add-on from the public list only. A tool
   that does what cannot be undone never goes in it. The draft names all 13,
   two with a condition (`unless`, 19659): changing a comment asks, adding one
-  does not, and a move that carries `update` asks. **Submission 7 is
-  drafted; pack it only on `coordinator-2`'s word**, with check tools that know
-  the field.
+  does not, and a move that carries `update` asks. Submission 7 had this, and the
+  operator has had it in the app. **Submission 8 is packed and held** (19675):
+  the same with a shorter description, in the operator's words. It is sent once
+  `coordinator-2` says whether OR-3's History keeps the old description; if
+  not, `editJiraIssue` leaves the list first.
+- **The README says nothing of what Remove does at Atlassian**: whether it ends
+  the access there has not been shown (19675). Signing in again after a Remove
+  works.
 - **`addon/` stays at 0.1.0, the fifth submission, finished and kept**
   (`coordinator-2`): it is the worked example of an add-on with a program, and
   what we go back to if Sign in fails. It is not to be listed.

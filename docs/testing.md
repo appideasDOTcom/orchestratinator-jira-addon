@@ -179,3 +179,11 @@ The run makes one new issue in the space OR, uses only that one, and closes it a
 | 19 | (the person presses Remove, then adds it again) | | The tools go; a new sign-in is asked for |
 
 The tools in 3, 4, 11 and 13 are only in the server's longer list, so they show whether `?tools=all` works.
+
+### The folder since that run
+
+| Date | What | `validate` | `pack` | `check` |
+|---|---|---|---|---|
+| 2026-12-25 | `server.everyday` with 13 tools, two of them conditional; the README's part on it | "Jira 0.2.0 (jira): 13 tools. Nothing wrong.", then "Runs without asking:" and all 13 | `jira-0.2.0.tgz`, 2934 bytes, sha256 `a0b3f7d5c29ffd4be79da870f86452c84007243addb60d17c696622d5d6738cd` | "1 add-on. Nothing wrong." |
+
+The tools cannot read the argument names a remote server takes. The four in `unless` were held to the schemas the server itself answered with on 2026-12-25: all four are there, none is required, and both schemas refuse an argument they do not list. This folder has not been in the app.

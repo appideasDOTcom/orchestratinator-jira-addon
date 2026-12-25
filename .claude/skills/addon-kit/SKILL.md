@@ -58,7 +58,8 @@ node tools/check.mjs
   either for a version the public list holds: that is a new version.
 - **An add-on that signs in** (`drafts/jira-0.2.0/`, `server.type` "remote") goes
   through the same three tools (2026-12-25). They read the folder only: no
-  sign-in, no tool list. The kit's own guide did not describe that kind yet.
+  sign-in, no tool list. So an argument name in `server.everyday`'s `unless` is
+  not checked by them: hold it to the server's own schemas by hand.
 - The copy goes stale quickly while the kit is being built. Before making a
   change to send back, `rsync` again and note the sha256 of each file being
   changed, so the owner can tell what it was made against. A copy taken while

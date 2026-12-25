@@ -19,13 +19,11 @@ The add-on does not delete issues or handle attachments. When an agent changes l
 
 ## What agents do without asking
 
-On the floors you tick, your agents find, read, file, edit, assign, move and comment on issues **without asking you each time**.
+When you add Jira from the public list, agents on the floors you choose find, read, file, edit, assign, move and comment on issues **without asking you**. They **still ask** before they change a comment that is already there, set who can see a comment, or send extra changes along with a move.
 
-An agent can add a comment without asking, and asks before it changes one: Jira keeps no copy of a comment's old text. It also asks before it sets who can see a comment.
+Jira keeps no copy of a comment's old text, which is why changing one asks. On a service desk space, a comment may be visible to your customer, and one an agent adds without saying who may see it does not ask first.
 
-On a service desk space, a comment may be visible to your customer, and one an agent adds without saying who may see it does not ask first.
-
-This holds when you add Jira from the public list. Added from a folder or a zip, every tool asks. An agent that asks before it uses a tool shows you the tool's name and what it is about to send.
+If you add Jira from a zip or a folder, none of this applies: your agents ask as they do for any other tool.
 
 **Text other people write in Jira reaches your agents.** An issue or a comment can hold words meant to steer an agent, and the agent can then change issues as you. Tick only the floors that need Jira.
 
