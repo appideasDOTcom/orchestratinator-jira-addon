@@ -58,9 +58,11 @@ As of 2026-12-25, and expected to change quickly:
   token or Cloud ID to type. It is `drafts/jira-0.2.0/`; why it names
   the tools it does is in `docs/hosted-tools-design.md`. The updated kit's
   `validate`, `pack` and `check` pass on it, and it was sent as the sixth
-  submission on 2026-12-25. **It has not signed in or called a tool.** Next is
-  the first real sign-in, by the operator, with the steps in
-  `docs/testing.md`. Its README says what Remove does only once that is seen.
+  submission on 2026-12-25. The operator's **first real sign-in is under
+  way** (19645): signed in, all 13 tools reached the agent, an issue created
+  and edited. The rest is to come; `docs/testing.md` has it. Its README says what Remove does only once that is seen.
+  The draft's README is one sentence ahead of the sixth submission (19618: many
+  agents run in a mode that does not ask before using a tool).
 - **`addon/` stays at 0.1.0, the fifth submission, finished and kept**
   (`coordinator-2`): it is the worked example of an add-on with a program, and
   what we go back to if Sign in fails. It is not to be listed.

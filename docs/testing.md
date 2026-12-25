@@ -147,7 +147,15 @@ Record the add-on's words. Record no token, no email, no site name and no real i
 
 ## The first real sign-in, version 0.2.0
 
-Not run yet. The folder itself passes the list's tools: on 2026-12-25 (Node 24.22.2) `validate` said "Jira 0.2.0 (jira): 13 tools. Nothing wrong.", `pack` made `jira-0.2.0.tgz`, 2573 bytes, sha256 `5748bee2ee3ec7a7f896406f4b9ee633423571e8f640455febdb68d66cad9b13`, and `check` said "1 add-on. Nothing wrong." None of these signs in or calls a tool.
+Under way on 2026-12-25, by the site's owner in a test copy of the app, reported by the list's owner from the app's log. This repository has no harness for it. Seen so far:
+
+- Signing in took 16 seconds from adding the add-on. The agent had all 13 tools with its first message after that, with no restart, so `?tools=all` answers and holds the four tools that were only documented.
+- An issue was created and then edited.
+- The permission lines read `CreateJiraIssue: cloudId: "<site id>", projectKey: "OR", issueType: "Task", summary: "...", description: "..."` and `EditJiraIssue: cloudId: "<site id>", issueIdOrKey: "OR-3", fields: [{"name":"Summary","value":"..."}, ...]`. The site appears only as an id, never by name.
+
+Not reported yet: comment, label, moves, both searches, Remove and adding again.
+
+The folder itself passes the list's tools: on 2026-12-25 (Node 24.22.2) `validate` said "Jira 0.2.0 (jira): 13 tools. Nothing wrong.", `pack` made `jira-0.2.0.tgz`, 2573 bytes, sha256 `5748bee2ee3ec7a7f896406f4b9ee633423571e8f640455febdb68d66cad9b13`, and `check` said "1 add-on. Nothing wrong." None of these signs in or calls a tool.
 
 The run makes one new issue in the space OR, uses only that one, and closes it at the end. NEW stands for its key.
 

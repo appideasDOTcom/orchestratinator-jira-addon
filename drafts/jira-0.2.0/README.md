@@ -15,7 +15,7 @@ You can ask an agent to:
 - **Take an issue, or hand it on.** "Assign PROJ-123 to Robin."
 - **Move an issue.** "Move PROJ-123 to In Review."
 
-Each time an agent wants to use one of these, you see the tool's name and what it is about to send, as with any other tool.
+An agent that asks before it uses a tool shows you the tool's name and what it is about to send.
 
 It does not delete issues or handle attachments. When an agent changes labels, it sends the whole new list, so check that the ones you want to keep are in it.
 

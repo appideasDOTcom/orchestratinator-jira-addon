@@ -1,6 +1,6 @@
 # Version 0.2.0: Atlassian's hosted tools
 
-Written 2026-12-25. The list's `validate`, `pack` and `check` pass on the folder; it has not yet signed in or called a tool. "Measured" means read from the server's own tool list, taken on a real site that day; "documented" means read on Atlassian's pages ([supported tools](https://developer.atlassian.com/cloud/rovo-mcp/guides/supported-tools/), [getting started](https://support.atlassian.com/atlassian-rovo-mcp-server/docs/getting-started-with-the-atlassian-remote-mcp-server/)).
+Written 2026-12-25. The list's `validate`, `pack` and `check` pass on the folder; its first real sign-in, the same day, is in `docs/testing.md`. "Measured" means read from the server's own tool list, taken on a real site that day; "documented" means read on Atlassian's pages ([supported tools](https://developer.atlassian.com/cloud/rovo-mcp/guides/supported-tools/), [getting started](https://support.atlassian.com/atlassian-rovo-mcp-server/docs/getting-started-with-the-atlassian-remote-mcp-server/)).
 
 ## What it is
 
@@ -12,7 +12,7 @@ The person signs in at Atlassian in the browser. Agents then get tools from the 
 |---|---|---|
 | Which site, who am I | `getAccessibleAtlassianResources`, `atlassianUserInfo` | Measured |
 | Finding and reading | `searchJiraIssuesUsingJql`, `getJiraIssue`, `listJiraIssueComments` | Measured |
-| What is on offer | `listJiraProjects`, `listJiraProjectIssueTypesMetadata`, `listJiraIssueTransitions`, `lookupJiraAccountId` | Documented only |
+| What is on offer | `listJiraProjects`, `listJiraProjectIssueTypesMetadata`, `listJiraIssueTransitions`, `lookupJiraAccountId` | Offered to an agent, 2026-12-25 |
 | Changing | `createJiraIssue`, `addOrEditJiraIssueComment`, `editJiraIssue`, `transitionJiraIssue` | Measured |
 
 - **The address ends in `?tools=all`** because the plain one lists only nine Jira and account tools and four general ones. With it, Atlassian documents a flat list, in pages, of every tool by name. If it does not work, the nine measured tools at the plain address are the fallback.
@@ -42,7 +42,7 @@ The wording is Atlassian's, says "project", and is longer: about 40,000 characte
 
 ## Open points
 
-1. Whether `?tools=all` answers and holds the four documented names.
+1. Settled 2026-12-25: `?tools=all` answers and holds the four documented names. A permission line names the site only by its id, so a person with two sites cannot tell from it which one is meant.
 2. Whether a search with a bare key that is a word of JQL (`project = OR`) is refused there too. The server's own example leaves the key bare.
 3. Whether sign-in works without `read:me` and `read:account`, which the pages read do not mention.
 4. Companies: Atlassian documents that an administrator has to allow the domain of a tool that is not one of its partners, and lists a blocked localhost redirect among the faults.
