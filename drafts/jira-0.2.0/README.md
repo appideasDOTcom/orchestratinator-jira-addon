@@ -17,11 +17,11 @@ You can ask an agent to:
 
 Each time an agent wants to use one of these, you see the tool's name and what it is about to send, as with any other tool.
 
-None of its tools deletes an issue. When an agent changes labels, it sends the whole new list, so check that the ones you want to keep are in it.
+It does not delete issues or handle attachments. When an agent changes labels, it sends the whole new list, so check that the ones you want to keep are in it.
 
 ## Set it up
 
-Press **Add and sign in**. Your browser opens Atlassian's page. Choose the site your agents should use and accept. There is no address, email or token to type.
+Press **Add and sign in**. Your browser opens Atlassian's page. Choose the site your agents should use and accept. There is no address, email or token to type, and nothing to fill in under Settings.
 
 If its card later shows **Sign in**, you are no longer signed in. Press it to do the same again.
 

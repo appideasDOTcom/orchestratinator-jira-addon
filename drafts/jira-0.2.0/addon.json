@@ -3,7 +3,7 @@
   "id": "jira",
   "name": "Jira",
   "version": "0.2.0",
-  "description": "Lets your agents find, file, update and move issues in Jira Cloud.",
+  "description": "Lets your agents find, file, comment on, assign and move issues in Jira Cloud, with Atlassian's own tools, once you sign in at Atlassian.",
   "author": {
     "name": "APP(ideas)",
     "url": "https://appideas.com"

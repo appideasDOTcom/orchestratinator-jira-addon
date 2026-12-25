@@ -144,3 +144,30 @@ The plan:
 Record the add-on's words. Record no token, no email, no site name and no real issue text.
 
 **Never give a real token to `tools/call.mjs` with `--set`.** Even from a variable, the value is on the command line of a running process, where other programs can read it. Put it in an environment variable and name that: `--set-env api_token=NAME` reads the value from `NAME`. The app's own Settings is the other place for it.
+
+## The first real sign-in, version 0.2.0
+
+Not run yet. The folder itself passes the list's tools: on 2026-12-25 (Node 24.22.2) `validate` said "Jira 0.2.0 (jira): 13 tools. Nothing wrong.", `pack` made `jira-0.2.0.tgz`, 2573 bytes, sha256 `5748bee2ee3ec7a7f896406f4b9ee633423571e8f640455febdb68d66cad9b13`, and `check` said "1 add-on. Nothing wrong." None of these signs in or calls a tool.
+
+The run makes one new issue in the space OR, uses only that one, and closes it at the end. NEW stands for its key.
+
+| | Ask the agent to | Tool | Expected |
+|---|---|---|---|
+| 1 | Say which Atlassian sites it can reach | `getAccessibleAtlassianResources` | Only the site chosen at sign-in |
+| 2 | Say which account it is signed in as | `atlassianUserInfo` | The person's account id |
+| 3 | List the spaces | `listJiraProjects` | OR among them |
+| 4 | List the kinds of issue OR takes | `listJiraProjectIssueTypesMetadata` | Subtask, Epic, Story, Bug, Task |
+| 5 | Create a Task with a label and two lines of description | `createJiraIssue` | A new key |
+| 6 | Get NEW | `getJiraIssue` | What was typed, To Do |
+| 7, 8 | Comment on NEW, then change that comment | `addOrEditJiraIssueComment` | One comment id, both times |
+| 9 | List the comments | `listJiraIssueComments` | One comment, as changed |
+| 10 | Change the summary and add a second label, keeping the first | `editJiraIssue` | Both labels there |
+| 11, 12 | Find the person's account id, then assign NEW to it | `lookupJiraAccountId`, `editJiraIssue` | The id from 2 |
+| 13, 14 | List the moves, then move NEW to In Progress | `listJiraIssueTransitions`, `transitionJiraIssue` | To Do, In Progress, Done; then In Progress |
+| 15 | Search with `project = OR` bare, then in quotation marks | `searchJiraIssuesUsingJql` | A refusal is likely; then NEW |
+| 16 | Create a Banana | `createJiraIssue` | A refusal, nothing new |
+| 17 | Move NEW to Done | `transitionJiraIssue` | Done |
+| 18 | (the person looks at NEW in Jira) | | All of the above |
+| 19 | (the person presses Remove, then adds it again) | | The tools go; a new sign-in is asked for |
+
+The tools in 3, 4, 11 and 13 are only in the server's longer list, so they show whether `?tools=all` works.

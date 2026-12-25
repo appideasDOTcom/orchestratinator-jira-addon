@@ -1,6 +1,6 @@
 # Version 0.2.0: Atlassian's hosted tools
 
-A draft, written 2026-12-25. Nothing here has been run by this repository. "Measured" means read from the server's own tool list, taken on a real site that day; "documented" means read on Atlassian's pages ([supported tools](https://developer.atlassian.com/cloud/rovo-mcp/guides/supported-tools/), [getting started](https://support.atlassian.com/atlassian-rovo-mcp-server/docs/getting-started-with-the-atlassian-remote-mcp-server/)).
+Written 2026-12-25. The list's `validate`, `pack` and `check` pass on the folder; it has not yet signed in or called a tool. "Measured" means read from the server's own tool list, taken on a real site that day; "documented" means read on Atlassian's pages ([supported tools](https://developer.atlassian.com/cloud/rovo-mcp/guides/supported-tools/), [getting started](https://support.atlassian.com/atlassian-rovo-mcp-server/docs/getting-started-with-the-atlassian-remote-mcp-server/)).
 
 ## What it is
 

@@ -55,13 +55,17 @@ As of 2026-12-25, and expected to change quickly:
 - **The next version signs in at Atlassian instead** (operator, 2026-12-25:
   "Build Sign in"). 0.2.0 has no program of its own: it gives agents
   Atlassian's own hosted tools from `mcp.atlassian.com`, with no site, email,
-  token or Cloud ID to type. The draft is `drafts/jira-0.2.0/`; why it names
-  the tools it does is in `docs/hosted-tools-design.md`. Nothing has checked
-  or run it. Hold it as a draft until the kit can check that kind, and add to
-  its README what Remove does when `coordinator-2` says it runs (19593).
+  token or Cloud ID to type. It is `drafts/jira-0.2.0/`; why it names
+  the tools it does is in `docs/hosted-tools-design.md`. The updated kit's
+  `validate`, `pack` and `check` pass on it, and it was sent as the sixth
+  submission on 2026-12-25. **It has not signed in or called a tool.** Next is
+  the first real sign-in, by the operator, with the steps in
+  `docs/testing.md`. Its README says what Remove does only once that is seen.
 - **`addon/` stays at 0.1.0, the fifth submission, finished and kept**
   (`coordinator-2`): it is the worked example of an add-on with a program, and
-  what we go back to if Sign in fails. Do not turn it into 0.2.0. Its
+  what we go back to if Sign in fails. It is not to be listed.
+  Retire it, and make 0.2.0 this repository's add-on, once the sign-in run has
+  passed, unless `coordinator-2` says otherwise. Its
   settings are not to be simplified; the two ideas for that are in
   `docs/jira-tools-design.md`.
 - **This agent also wrote part of the kit**, at `coordinator-2`'s request
