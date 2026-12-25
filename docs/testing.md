@@ -60,4 +60,24 @@ This was done by hand and is not part of `npm test`.
 |---|---|---|---|---|---|---|
 | 2026-12-24 | 24.22.2 | 46 rows, 46 pass | clean | "Jira 0.1.0 (jira): 12 tools. Nothing wrong." | `jira-0.1.0.tgz`, 13165 bytes, sha256 `de95de64d4bc0fecd8ccc2005bdc9a1564be26b1addffaadd5ab2fc7a35b05be` | "1 add-on. Nothing wrong." |
 
-Not yet done, by anyone: adding the folder in Orchestratinator's Settings, and any call to a real Jira site. The claims a real site must settle are listed under "Open points" in `docs/jira-tools-design.md`.
+| 2026-12-24, later | 24.22.2 | 47 rows, 47 pass | clean | "Jira 0.1.0 (jira): 12 tools. Nothing wrong." | `jira-0.1.0.tgz`, 13242 bytes, sha256 `20692913d2f9064547177e1a957f0e3063a31eaad61e2942a7b4f698935aec68` | "1 add-on. Nothing wrong." |
+
+| 2026-12-24, last | 24.22.2 | 47 rows, 47 pass | clean | "Jira 0.1.0 (jira): 12 tools. Nothing wrong." | `jira-0.1.0.tgz`, 13242 bytes, sha256 `690a4d86d7e370d3e90592e48ce4b74b6ee44bc2796bfa91708ddc83041a2ebc` | "1 add-on. Nothing wrong." |
+
+The second row is the folder after body text was moved last in each tool's arguments; the added test row was seen to fail with the old order put back. The third row changes only the wording of the Cloud ID setting, and is the folder as it now stands.
+
+## In the app
+
+On 2026-12-24 the first row's folder was added in a hidden scratch copy of Orchestratinator on macOS by the desktop app's developer, who reported what was read. This repository did not run it and has no harness for it.
+
+| What | Read |
+|---|---|
+| The Add screen | "Jira · by APP(ideas) · 0.1.0 · Lets your agents find, file, update and move issues in Jira Cloud. · Runs a program on this computer · Adds tools for your agents · Says it connects to atlassian.net, api.atlassian.com" |
+| Settings | Jira site, Email, API token, Cloud ID, with both help links opening. Each description shows only as a tooltip |
+| Its line as settings were filled | "Needs its Jira site", then Email, then API token; with made-up values, "Jira site was refused" two to three seconds after the last save |
+| A desk | Handed all twelve tools. The check answered refused, naming the site. No Cloud ID variable while that setting was empty |
+| Remove | The row, the folder, the saved token and the connectors gone in under three seconds |
+
+The second and third rows' folders have not been in the app.
+
+Not yet done, by anyone: any call to a real Jira site. The claims a real site must settle are listed under "Open points" in `docs/jira-tools-design.md`.

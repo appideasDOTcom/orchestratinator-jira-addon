@@ -36,8 +36,8 @@ If you reach the internet only through a company proxy, this add-on cannot conne
 
 ## What it connects to
 
-- **Your own site at `atlassian.net`**, when Cloud ID is empty.
-- **`api.atlassian.com`**, when Cloud ID is filled in. This is Atlassian's address for tokens with scopes.
+- **Your own site at `atlassian.net`**, when the Cloud ID is empty.
+- **`api.atlassian.com`**, when the Cloud ID is filled in. This is Atlassian's address for tokens with scopes.
 
 It sends your email and API token to that one address with every request, as Atlassian's API requires, along with whatever the agent asked for: a search, an issue's key, the text of a new issue or comment. It talks to no other site, reads no file on your computer and keeps nothing between requests.
 

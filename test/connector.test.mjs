@@ -103,6 +103,19 @@ describe('the protocol', () => {
     await c.close();
   });
 
+  // A description or a comment's body can be pages long. A JQL query is not
+  // held to this: it is the thing being decided on, so it comes first.
+  test('each tool lists its body text last, since a permission prompt is cut at 300 characters', async () => {
+    const c = start(GOOD);
+    const { result } = await c.request('tools/list');
+    for (const tool of result.tools) {
+      const lengths = Object.values(tool.inputSchema.properties).map((rule) => rule.maxLength || 0);
+      const long = lengths.findIndex((length) => length > 5000);
+      assert.ok(long === -1 || long === lengths.length - 1, `${tool.name}: ${Object.keys(tool.inputSchema.properties).join(', ')}`);
+    }
+    await c.close();
+  });
+
   test('answers initialize with the version asked for when it knows it, else its newest, and names itself as the manifest does', async () => {
     const c = start(GOOD);
     const known = await c.request('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '0' } });

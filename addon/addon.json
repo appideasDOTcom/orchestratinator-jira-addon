@@ -41,7 +41,7 @@
       "title": "Cloud ID",
       "description": "Only for a token made with scopes. Leave it empty for a token without scopes.",
       "help_url": "https://support.atlassian.com/jira/kb/retrieve-my-atlassian-sites-cloud-id/",
-      "help_label": "Find your Cloud ID"
+      "help_label": "Find it (scoped tokens only)"
     }
   },
   "server": {

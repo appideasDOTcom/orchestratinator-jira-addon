@@ -47,19 +47,35 @@ As of 2026-12-24, and expected to change quickly:
 
 - **The add-on is built and submitted, and unproven where it matters.**
   Version 0.1.0 is `addon/`: one hand-written `connector.js`, twelve tools, no
-  view. The list's `validate`, `pack` and `check` pass and its own 46 test
-  rows pass against a stand-in Jira. **It has never been added in the app and
-  has never called a real Jira site.** `coordinator-2` holds the submission
-  outside the public list until both have happened (19392). Do not describe
+  view. The list's `validate`, `pack` and `check` pass and its own 47 test
+  rows pass against a stand-in Jira. **It has never called a real Jira
+  site.** `coordinator-2` holds the submission outside the public list until
+  it has (19392). Do not describe
   it as working. `docs/testing.md` has the results and what they do not show.
 - **This agent also wrote part of the kit**, at `coordinator-2`'s request
   (19392, placed in 19394): the template's connector as it now stands, and
   `tools/call.mjs` and `tools/stand-in.cjs`. They are the list's files now,
   not this repo's; a fix to them still goes to `coordinator-2` as a file.
-- **Next, on `coordinator-2`'s word, not before:** adding the folder in
-  Settings in a scratch app ("Try it"), then a real Jira site, which
-  `coordinator-2` asks the operator for once. The seven claims only a real
-  site settles are under "Open points" in `docs/jira-tools-design.md`.
+- **It has been added once in a real app, by another agent** (19423,
+  2026-12-24): `orchestratinator-desktop-dev` added the first 0.1.0 folder in
+  a hidden scratch app. The Add screen, the four settings, the "Needs its …"
+  and "was refused" lines, a desk being handed all twelve tools, and Remove
+  all read rightly. No call reached a real Jira. The folder has changed since
+  (below), and that second folder has not been in the app.
+- **A setting's description is only a tooltip** in the app (same report), so
+  a title must carry anything a person has to know. A permission prompt shows
+  every argument on one line, cut at 300 characters (19411), so each tool
+  lists its body text last, which a test row holds.
+- **Who needs a setting goes in its link's label, not its title** (the
+  designer's ruling, relayed in 19433). A title stays the bare noun, because
+  the app builds sentences from it ("Cloud ID was refused"); the help link
+  under the field is always on screen. So the fourth setting is titled
+  "Cloud ID" and its link reads "Find it (scoped tokens only)". The current
+  submission is the third, still 0.1.0.
+- **Next, on `coordinator-2`'s word, not before:** a real Jira site, which
+  `coordinator-2` asks the operator for once, with everything else at the
+  end. The six claims only a real site settles are under "Open points" in
+  `docs/jira-tools-design.md`. Until then there is nothing to carry on with.
 - **The interface is channel contract `board.addons`** (v1 DRAFT, at its
   eighth writing when read). Read it with `get_contract` each session; it is
   not copied here because it is core's draft and this repo is public. What an

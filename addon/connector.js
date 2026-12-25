@@ -211,7 +211,9 @@ const named = (thing, otherwise) => (thing && typeof thing === 'object' && (thin
 // ------------------------------------------------------------------- tools
 // The names here are the ones addon.json lists in server.tools; the two
 // lists must be equal. A person sees a tool's name and its arguments when
-// an agent asks to use it, so both are plain words.
+// an agent asks to use it, so both are plain words. That line is cut at 300
+// characters, so each tool lists its short arguments first and its long
+// text last: what is being changed is read before how.
 
 const ISSUE = { type: 'string', description: 'The issue\'s key, like PROJ-123.', pattern: '^[A-Za-z][A-Za-z0-9_]*-[0-9]+$', maxLength: 80 };
 const PROJECT = { type: 'string', description: 'The project\'s key, like PROJ.', pattern: '^[A-Za-z][A-Za-z0-9_]*$', maxLength: 50 };
@@ -278,9 +280,9 @@ const TOOLS = [
       project: PROJECT,
       issue_type: TEXT('The kind of issue by name, like Bug or Task.', 100),
       summary: TEXT('The one-line title.', 255),
-      description: TEXT('The body, as plain text. Each line becomes a paragraph.', 30000),
-      labels: LABELS('Labels to put on it. A label has no spaces.'),
       parent: { ...ISSUE, description: 'The key of the issue this one belongs under, like PROJ-100.' },
+      labels: LABELS('Labels to put on it. A label has no spaces.'),
+      description: TEXT('The body, as plain text. Each line becomes a paragraph.', 30000),
     }, ['project', 'issue_type', 'summary']),
   },
   {
@@ -294,9 +296,9 @@ const TOOLS = [
     inputSchema: schema({
       issue: ISSUE,
       summary: TEXT('The new one-line title.', 255),
-      description: TEXT('The new body, as plain text. It replaces the old one.', 30000),
       add_labels: LABELS('Labels to add.'),
       remove_labels: LABELS('Labels to take off.'),
+      description: TEXT('The new body, as plain text. It replaces the old one.', 30000),
     }, ['issue']),
     annotations: { readOnlyHint: false, destructiveHint: true },
   },

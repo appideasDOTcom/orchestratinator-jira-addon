@@ -120,9 +120,11 @@ Notes:
   for that project or issue; no match, or more than one, is an error that
   lists the names on offer. Nothing is chosen by position.
 - **Tool and argument names are words a person reads.** A permission prompt
-  shows the tool's name with its arguments under it, so a person approving a
-  write sees the issue key, the project, the transition's name and the text.
-  That is why arguments carry names and keys, not internal ids.
+  shows the tool's name and every argument on one line, cut at 300
+  characters. That is why arguments carry names and keys, not internal ids,
+  and why each tool lists its short arguments first and its body text last:
+  the issue, the project and the labels are read before a long description
+  runs off the end.
 - **Every write result says where it went**: the site's host, so an agent's
   transcript shows which Jira was changed. It does not name the account,
   which would cost a request on every write; `check` says who that is.
@@ -244,6 +246,7 @@ Design consequences:
 | `sites` | `atlassian.net` and `api.atlassian.com` |
 | Tools | The twelve above, `check` among them and named as the health check. |
 | A window | None for now; whether there will be one is undecided. |
+| Setting wording | A description is shown only as a tooltip, and a title is used in the app's own sentences ("Cloud ID was refused"), so it stays the bare noun. Who needs a setting goes in the label of its help link, which is always on screen: the Cloud ID's reads "Find it (scoped tokens only)". |
 
 ## Open points
 
@@ -254,7 +257,10 @@ Design consequences:
 3. The **to measure** items, which need a Jira site. Seven:
    1. a wrong token on an operation open to anonymous access;
    2. an expired token;
-   3. a mistyped site;
+   3. a mistyped site. Seen once, on 2026-12-24, in a scratch copy of the
+      app: a well-formed name under `atlassian.net` that is no one's site
+      answered, and not as Jira, so the check read "Jira site was refused".
+      Which status came back was not recorded;
    4. a scoped token missing a scope;
    5. a wrong Cloud ID;
    6. whether `create_issue` may name the project by key, as it does

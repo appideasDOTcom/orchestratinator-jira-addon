@@ -20,7 +20,7 @@ From the repo root:
 
 ```
 npm install        # the linter only; the add-on itself needs nothing
-npm test           # 46 rows, about 14 seconds
+npm test           # 47 rows, about 14 seconds
 npm run lint
 ```
 
@@ -51,10 +51,10 @@ node tools/check.mjs
   It calls none: passing it says nothing about whether a tool works.
 - `pack` writes `add-ons/jira/` and `index.json` in the copy. Those are the
   submission.
-- **`pack` refuses a changed folder at a version it has already packed**, even
-  when that pack was only in this copy. Until the list's `--again` option is
-  in the copy, the way on is a fresh copy (the `rsync` above), not a version
-  bump.
+- **`pack` refuses a changed folder at a version it has already packed.** For
+  a version only this copy holds, `node tools/pack.mjs <folder> --again`
+  packs over it; a fresh copy (the `rsync` above) does the same. Never use
+  either for a version the public list holds: that is a new version.
 - The copy goes stale quickly while the kit is being built. Before making a
   change to send back, `rsync` again and note the sha256 of each file being
   changed, so the owner can tell what it was made against. A copy taken while
