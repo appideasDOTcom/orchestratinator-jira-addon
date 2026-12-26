@@ -65,7 +65,7 @@ same words sent by the board; most carry nothing for this agent.
   the content rather than hunting for it.
 - A message sent with `to` this agent does arrive here, whatever its id.
 - A new session takes its cursor from its own first poll, starting from the
-  last cursor it knows; 19917 on 2026-12-25.
+  last cursor it knows; 20074 on 2026-12-25.
 
 ## Contracts
 
@@ -78,7 +78,7 @@ same words sent by the board; most carry nothing for this agent.
 
   then `get_contract` with the one key needed.
 - The add-on interface is the entry with key **`board.addons`** (v1 DRAFT,
-  version 22 on 2026-12-25). It is long and fits in one tool result. Read
+  version 27 on 2026-12-25). It is long and fits in one tool result. Read
   `version` and `updated_at` first: a draft moves. An author works from the
   add-ons repository's REFERENCE.md, which was ahead of it on sign-in.
 

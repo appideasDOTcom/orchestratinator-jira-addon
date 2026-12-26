@@ -19,6 +19,10 @@ tools". This is what those pages do not say.
 2. Read the service's documentation for a longer list at another address.
    Atlassian's plain address hid spaces, kinds and moves behind general tools;
    `?tools=all` gives each by name.
+   **Look for a server of the product's own too.** Atlassian's `discover` tool
+   says it searches Trello, but Atlassian's pages say Trello is not on that
+   server: it has its own, `https://mcp.trello.com/v1` (19952). A tool's
+   description is not proof of what it reaches.
 3. Check that sign-in can work at all: the service must let a program register
    itself with no secret. Atlassian's usual sign-in (OAuth 3LO) needs a
    secret; its MCP server does not.
@@ -31,7 +35,10 @@ tools". This is what those pages do not say.
 
 ## Which run without asking
 
-The rule is that nothing which cannot be undone runs unasked. For each tool
+The rule is that nothing which cannot be undone runs unasked. An exception is
+the operator's to make, and the add-on's README then says what can be lost
+(Trello's rewording, 20026). `unless` sees which arguments a call gives, not
+their values, so it cannot tell two actions of one tool apart. For each tool
 that changes something, read **every argument**, not the description:
 
 - Does one turn "add" into "replace"? (`commentId`.) Does the service keep the

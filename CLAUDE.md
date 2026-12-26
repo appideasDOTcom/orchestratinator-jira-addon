@@ -52,14 +52,19 @@ As of 2026-12-25, and expected to change quickly:
   `release-to-list` skill. QA's record is `docs/qa-audit-2026-12-25.md`.
 - **What is left**, none of it started. The hold on new work (operator,
   2026-12-25, relayed in 19806) has not been lifted by name, so ask first:
-  - 1.2.0 has never been used in the app. Add it from the list, and see that a
-    move which fills in a field asks and a plain move does not.
+  - 1.2.0 has been added from the public list and removed in the macOS app, up
+    to the page where a person signs in (2026-12-25, 19966), and never signed in
+    from there. Sign in, and see that a move which fills in a field asks and a
+    plain move does not. Windows and Linux are untried.
   - The retirement of 0.1.0 (below).
   - Untried: a security level set through `fields`; whether Remove ends the
     access at Atlassian; the server's longer tool list, which would hold the four
     names marked "site" in `test/atlassian-names.json`. Each needs a person signed
     in at Atlassian.
-  - Another add-on or two is to be built before 0.20.x is released.
+- **Trello is the second add-on**, 1.1.0, built by `orchestratinator-trello-addon`
+  in its own repository (2026-12-25, closed in 20074; this session did not see it
+  listed). The same round gave the app **"Check now"** in Settings, Add-ons,
+  which reads the public list at once: the way to see a new version of ours.
 - **It is released as 1.2.0 or higher** (operator, 2026-12-25: "versioned
   1.2.x on release (1.2.0 or higher)"). The manifest says 1.2.0 since then.
   "0.2.0" in this repo's notes and in the folder's name is the same add-on
@@ -76,8 +81,10 @@ As of 2026-12-25, and expected to change quickly:
   real site is in `docs/testing.md`.
 - **Expected tool calls do not ask each time** (operator, relayed in 19657):
   `server.everyday` names them, for an add-on from the public list only. A tool
-  that does what cannot be undone never goes in it. The draft names all 13,
-  two with a condition (`unless`, 19659): changing a comment asks, adding one
+  that does what cannot be undone never goes in it. (For Trello alone the
+  operator let rewording a card or checklist run unasked, though the old words
+  can be lost: 2026-12-25, relayed in 20026. Jira's conditions stand.)
+  The draft names all 13, two with a condition (`unless`, 19659): changing a comment asks, adding one
   does not, and a move that carries `update`, `fields` or `historyMetadata`
   asks (the last two since QA's audit, 19838). `editJiraIssue` needs none, since
   History keeps a description's old text (19684). `createJiraIssue` has none
@@ -124,7 +131,7 @@ As of 2026-12-25, and expected to change quickly:
   is the hosted server's own tool list, and getting another needs a sign-in.
   Whether Atlassian's terms allow either in a public repository is unchecked.
 - **The interface is channel contract `board.addons`** (v1 DRAFT,
-  version 22 on 2026-12-25). Read it with `get_contract` each session; it is
+  version 27 on 2026-12-25). Read it with `get_contract` each session; it is
   not copied here because it is core's draft and this repo is public. What an
   author works from is the add-ons repository,
   `https://github.com/appideasDOTcom/orchestratinator-add-ons`: its README,
