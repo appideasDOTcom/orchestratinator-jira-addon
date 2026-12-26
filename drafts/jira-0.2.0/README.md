@@ -25,7 +25,7 @@ Jira keeps no copy of a comment's old text, which is why changing one asks. On a
 
 If you add Jira from a zip or a folder, none of this applies: your agents ask as they do for any other tool.
 
-**Text other people write in Jira reaches your agents.** An issue or a comment can hold words meant to steer an agent, and the agent can then change issues as you. Choose only the floors that need Jira.
+**Text other people write in Jira reaches your agents.** An issue or a comment can hold words meant to steer an agent, and the agent can then change issues as you. Tick only the floors that need Jira.
 
 **People you invite to a floor can ask its agents to use Jira too**, and the agents then act as you, not as them. Leave Jira off a floor you share with anyone who shouldn't see or change what you can in Jira.
 

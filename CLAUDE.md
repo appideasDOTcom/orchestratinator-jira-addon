@@ -65,20 +65,19 @@ As of 2026-12-25, and expected to change quickly:
   does not, and a move that carries `update` asks. `editJiraIssue` needs
   none, since History keeps a description's old text (19684).
 - **A guest on a floor can have its agents use Jira as the person who signed
-  in.** The operator ruled that this stays (19724). The README warns of it; that
-  part is newer than submission 8 and goes with the next pack, whenever one is
-  needed.
-- **Submission 8 is the current one**, sent 2026-12-25: 0.2.0, with the
-  description in the operator's words. 0.2.0 has worked on the operator's real
-  site.
+  in.** The operator ruled that this stays (19724). The README warns of it.
+- **Submission 9 is the current one**, sent 2026-12-25 (19800): 0.2.0, which
+  differs from 8 only by that README paragraph. 0.2.0 has worked on the
+  operator's real site; this last pack has not been in the app. Licence, author
+  and listing are before the operator.
 - **The README says nothing of what Remove does at Atlassian**: whether it ends
   the access there has not been shown (19675). Signing in again after a Remove
   works.
 - **`addon/` stays at 0.1.0, the fifth submission, finished and kept**
   (`coordinator-2`): it is the worked example of an add-on with a program, and
   what we go back to if Sign in fails. It is not to be listed.
-  Retire it, and make 0.2.0 this repository's add-on, once the sign-in run has
-  passed, unless `coordinator-2` says otherwise. Its
+  Retire it, and make 0.2.0 this repository's add-on, **only after the
+  operator has committed what is there** (19800). Its
   settings are not to be simplified; the two ideas for that are in
   `docs/jira-tools-design.md`.
 - **This agent also wrote part of the kit**, at `coordinator-2`'s request
@@ -106,8 +105,8 @@ As of 2026-12-25, and expected to change quickly:
   was written from.** Git ignores it, so it is on this computer only, and it
   cannot be downloaded again: Atlassian replaces it in place. Do not delete it
   with `.scratch/`.
-- **Still to come from that run**: a quoted search, the edited issue read back,
-  and the refused-token steps (19579). It used a token without scopes, so
+- **Never seen of 0.1.0 on a real site**: a search that succeeds, the edited
+  issue read back, and the refused-token steps (19579). It used a token without scopes, so
   scoped tokens, the Cloud ID and a token that expired by itself stay unproven.
 - **The interface is channel contract `board.addons`** (v1 DRAFT, at its
   eighth writing when read). Read it with `get_contract` each session; it is

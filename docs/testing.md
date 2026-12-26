@@ -104,7 +104,7 @@ Steps 1 to 15 were run on 2026-12-25, on the site owner's own team-managed Kanba
 | 2, 3, 5 to 12, 14, 15 | As the plan says. The kinds on offer were Subtask, Epic, Story, Bug and Task; the moves were To Do, In Progress and Done, each named after its status; naming the space by key and sending a label on create were both accepted |
 | 1 | Connected. The agent was handed only `{"status":"ok"}`, not the line naming the site and account |
 | 4, 13 | **Failed.** `project = OR` was refused with 400: "Error in JQL Query: Expecting either a value, list or function but got 'OR'. You must surround 'OR' in quotation marks to use it as a value." OR is a word of JQL. Fixed in the fifth row's folder. No search has yet succeeded on a real site |
-| 16 to 18 | Not reported yet. The edit in step 9 was accepted and has not been read back |
+| 16 to 18 | Never reported. So a refused token has not been seen on a real site, nor a search that succeeds; the edit in step 9 was accepted and not read back |
 
 The plan:
 
@@ -147,7 +147,7 @@ Record the add-on's words. Record no token, no email, no site name and no real i
 
 ## The first real sign-in, version 0.2.0
 
-Under way on 2026-12-25, by the site's owner in a test copy of the app, reported by the list's owner from the app's log. This repository has no harness for it. Seen so far:
+Run on 2026-12-25 by the site's owner in a test copy of the app, and reported by the list's owner from the app's log. This repository has no harness for it. Seen:
 
 - Signing in took 16 seconds from adding the add-on. The agent had all 13 tools with its first message after that, with no restart, so `?tools=all` answers and holds the four tools that were only documented.
 - An issue was created and then edited.
@@ -196,3 +196,5 @@ The tools in 3, 4, 11 and 13 are only in the server's longer list, so they show 
 The tools cannot read the argument names a remote server takes. The four in `unless` were held to the schemas the server itself answered with on 2026-12-25: all four are there, none is required, and both schemas refuse an argument they do not list. This folder was then used on the real site (above).
 
 Submission 8, the same day, changes only the description: `jira-0.2.0.tgz`, 2924 bytes, sha256 `81cd1cd981a673c6349f1ab57c6d56daae1eeeb77afbd77e0c11cb3a057a6066`. `validate`, `pack` and `check` say the same.
+
+Submission 9, the same day, adds one paragraph to the README, on people invited to a floor: `jira-0.2.0.tgz`, 2998 bytes, sha256 `2548e7e6dce66b7a8c692a531c62c9da7a8553caae60c4f9eda6dbeac3d0db82`. `validate`, `pack` and `check` say the same. It has not been in the app.
