@@ -5,6 +5,7 @@
 | Check | What it shows | What it does not |
 |---|---|---|
 | `npm test` | Each of the twelve tools sends the request `docs/jira-tools-design.md` names and reads the answer rightly; each failure reads as the note says; nothing it writes holds a setting; no request goes anywhere but its two hosts | Anything about a real Jira site. The stand-in answers in the shapes Atlassian's OpenAPI file gives, and where that file is silent it answers as this repository guessed |
+| `npm test`, for 0.2.0 | Each tool in the manifest of `drafts/jira-0.2.0/` is in `test/atlassian-names.json`, and each argument decided to ask is in `unless`. Broken copies of the manifest are seen to fail | Whether Atlassian still has those names: they were written down on 2026-12-25. No tool is called |
 | `npm run lint` | ESLint's recommended rules and six more, with inline switches turned off | |
 | The list's `validate` | The folder is a well-formed add-on, and the connector starts under the app's flags and lists exactly the manifest's tools | No tool is called |
 | The list's `pack` and `check` | The archive and the files beside it are byte-equal, and the index matches the manifest | |
@@ -198,3 +199,19 @@ The tools cannot read the argument names a remote server takes. The four in `unl
 Submission 8, the same day, changes only the description: `jira-0.2.0.tgz`, 2924 bytes, sha256 `81cd1cd981a673c6349f1ab57c6d56daae1eeeb77afbd77e0c11cb3a057a6066`. `validate`, `pack` and `check` say the same.
 
 Submission 9, the same day, adds one paragraph to the README, on people invited to a floor: `jira-0.2.0.tgz`, 2998 bytes, sha256 `2548e7e6dce66b7a8c692a531c62c9da7a8553caae60c4f9eda6dbeac3d0db82`. `validate`, `pack` and `check` say the same. It has not been in the app.
+
+Submission 10, the same day, follows an audit. A move that carries `fields` or `historyMetadata` now asks, and the README says what a move is and which moves ask: `jira-0.2.0.tgz`, 3130 bytes, sha256 `9b1c55b84fbdd592e2210ef7bf2e7dbc8390541c5135dd1e9baaf3bc83fb0ce2`. `validate`, `pack` and `check` say the same. It has not been in the app.
+
+Submission 11, the same day, changes only the version, from 0.2.0 to 1.2.0, the number it is released under: `jira-1.2.0.tgz`, 3130 bytes, sha256 `9a2c3fbdcdaf48afd750f939cb1aab6ffdf5b53e2cb571d9d61f00e5f7057d0f`. `validate` said "Jira 1.2.0 (jira): 13 tools. Nothing wrong.", and `check` "1 add-on. Nothing wrong." It has not been in the app.
+
+### Its names, held by a test
+
+On 2026-12-25 (Node 24.22.2) `npm test` was 72 rows, 72 pass: 60 for 0.1.0 and 12 for 0.2.0's manifest. Lint was clean, and all seventeen breakages of 0.1.0 were caught.
+
+`test/atlassian-names.json` was written by hand, and holds names only. To hold it and the manifest to a tool list the server answered with, give both:
+
+```
+node test/check-names.mjs drafts/jira-0.2.0 test/atlassian-names.json <the server's list>
+```
+
+It ends with 1 when a tool is in neither, when an argument in `unless` is not one the tool takes, when one decided to ask is missing from `unless`, or when the two lists give a tool different arguments. With the list of 2026-12-25 it said "13 tools. Nothing wrong."

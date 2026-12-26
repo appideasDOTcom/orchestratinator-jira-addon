@@ -1,8 +1,8 @@
 # Version 0.2.0: Atlassian's hosted tools
 
-Written 2026-12-25. The list's `validate`, `pack` and `check` pass on the folder; its first real sign-in, the same day, is in `docs/testing.md`. "Measured" means read from the server's own tool list, taken on a real site that day; "documented" means read on Atlassian's pages ([supported tools](https://developer.atlassian.com/cloud/rovo-mcp/guides/supported-tools/), [getting started](https://support.atlassian.com/atlassian-rovo-mcp-server/docs/getting-started-with-the-atlassian-remote-mcp-server/)).
+Written 2026-12-25. It is released as 1.2.0; 0.2.0 was its number as a draft. The list's `validate`, `pack` and `check` pass on the folder; its first real sign-in, the same day, is in `docs/testing.md`. "Measured" means read from the server's own tool list, taken on a real site that day; "documented" means read on Atlassian's pages ([supported tools](https://developer.atlassian.com/cloud/rovo-mcp/guides/supported-tools/), [getting started](https://support.atlassian.com/atlassian-rovo-mcp-server/docs/getting-started-with-the-atlassian-remote-mcp-server/)).
 
-The server's own list, 13 tools at the plain address, is kept in `.captures/atlassian-mcp-tools.2026-12-25.json`, which git ignores; sha256 `76b8d749c626c386bda7b6e48e6f430e68775e8e45dd3b2eafec1573e681a01c`. The `hosted-tools` skill has a script that holds the manifest to it.
+The server's own list, 13 tools at the plain address, is kept in `.captures/atlassian-mcp-tools.2026-12-25.json`, which git ignores; sha256 `76b8d749c626c386bda7b6e48e6f430e68775e8e45dd3b2eafec1573e681a01c`. `test/check-names.mjs` holds the manifest to it, and `npm test` holds the manifest to the names in `test/atlassian-names.json`.
 
 ## What it is
 
@@ -53,10 +53,16 @@ All thirteen are named, two of them with a condition: an entry `{ "tool": ..., "
 | `addOrEditJiraIssueComment` | `commentId` | It makes the call an edit, which replaces the whole comment. Jira's history records nothing of the old text ([JRACLOUD-94821](https://jira.atlassian.com/browse/JRACLOUD-94821), seen in search results) |
 | | `commentVisibility`, `jsmCommentType` | They set who can see it: a group or role, and internal or visible to the customer |
 | `transitionJiraIssue` | `update` | It takes any of Jira's update operations. An older Atlassian guide for Jira Server shows that form editing and removing comments. Whether this tool lets that through is not known; an ordinary move never needs it |
+| | `fields` | It sets any field on the move's screen, which is more than a move. Added after the audit of 2026-12-25. The tool says some moves need one, "most often resolution", so on a site with such a workflow closing an issue asks |
+| | `historyMetadata` | Free-form, and written into the issue's history. An ordinary move never needs it |
 
 The names are from the server's own schemas, which take no argument they do not list. **Not covered**: a comment on a service desk space with `jsmCommentType` left out. The tool says that gives "existing Jira behavior"; whether that is visible to the customer was not found.
 
 `editJiraIssue` needs no condition: an issue's History keeps each field's old value, the description's included (seen on a real site, 2026-12-25).
+
+`createJiraIssue` has none for its `fields`, which also takes any field. Everyday filing needs it: the tool has no other input for components, fix versions, due date or story points, or for a custom field a space requires. The issue is new, so nothing is overwritten, and `editJiraIssue` can set such fields unasked anyway. Whether either tool can set an issue's security level has not been tried.
+
+A move's `sprint`, `assignToBacklog` and `board` say where the issue goes, so they do not ask.
 
 ## Open points
 

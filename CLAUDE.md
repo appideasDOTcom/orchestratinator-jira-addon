@@ -49,11 +49,19 @@ As of 2026-12-25, and expected to change quickly:
   Jira add-on and the public repository get a QA of their own, and another
   add-on or two is built, before 0.20.x is released.
 - **Jira goes on the public list the way an outside contributor's would**:
-  "through fork -- after QA" (operator, same message). Submission 9 is what QA
-  gets. **Make no pull request until the operator says so.**
+  "through fork -- after QA" (operator, same message). QA read
+  submission 9 (19838) and closed its findings on submission 11 (19844); the
+  record is `docs/qa-audit-2026-12-25.md`. The list's updated
+  tools pack it to the same bytes (19855). A change to `drafts/jira-0.2.0/` now
+  makes a pack QA has not measured. **Make no pull request until the operator says so.**
+- **It is released as 1.2.0 or higher** (operator, 2026-12-25: "versioned
+  1.2.x on release (1.2.0 or higher)"). The manifest says 1.2.0 since then.
+  "0.2.0" in this repo's notes and in the folder's name is the same add-on
+  before that; the folder gets its new name in the move to `addon/`.
 - **There are two versions here.** `drafts/jira-0.2.0/` signs in at Atlassian
   and is the add-on. `addon/` is 0.1.0, with a program and an API token, and
-  is only kept (below). `test/` and `npm test` cover 0.1.0 alone.
+  is only kept (below). `npm test` runs 0.1.0's connector and holds
+  0.2.0's manifest to `test/atlassian-names.json`.
 - **0.2.0 signs in at Atlassian** (operator, 2026-12-25:
   "Build Sign in"). 0.2.0 has no program of its own: it gives agents
   Atlassian's own hosted tools from `mcp.atlassian.com`, with no site, email,
@@ -64,15 +72,17 @@ As of 2026-12-25, and expected to change quickly:
   `server.everyday` names them, for an add-on from the public list only. A tool
   that does what cannot be undone never goes in it. The draft names all 13,
   two with a condition (`unless`, 19659): changing a comment asks, adding one
-  does not, and a move that carries `update` asks. `editJiraIssue` needs
-  none, since History keeps a description's old text (19684).
+  does not, and a move that carries `update`, `fields` or `historyMetadata`
+  asks (the last two since QA's audit, 19838). `editJiraIssue` needs none, since
+  History keeps a description's old text (19684). `createJiraIssue` has none
+  either: everyday filing needs its `fields` (19839).
 - **A guest on a floor can have its agents use Jira as the person who signed
   in.** The operator ruled that this stays (19724). The README warns of it.
-- **Submission 9 is the current one**, sent 2026-12-25 (19800): 0.2.0, which
-  differs from 8 only by that README paragraph. 0.2.0 has worked on the
-  operator's real site; this last pack has not been in the app. Licence and
+- **Submission 11 is the current one**, made 2026-12-25: version 1.2.0. It differs
+  from 10 only by that number, and 10 from 9 by the move's two arguments and what
+  the README says of them. 0.2.0 has worked on the operator's real site; this last pack has not been in the app. Licence and
   author are before the operator. The packed copy is
-  `.scratch/jira-0.2.0-submission-9.tgz`; packing `drafts/jira-0.2.0/` again
+  `.scratch/jira-1.2.0-submission-11.tgz`; packing `drafts/jira-0.2.0/` again
   makes the same archive.
 - **The README says nothing of what Remove does at Atlassian**: whether it ends
   the access there has not been shown (19675). Signing in again after a Remove

@@ -2,7 +2,7 @@
   "manifest_version": 1,
   "id": "jira",
   "name": "Jira",
-  "version": "0.2.0",
+  "version": "1.2.0",
   "description": "Lets your agents find, file, comment on, assign and move issues in Jira Cloud, with Atlassian's own tools.",
   "author": {
     "name": "APP(ideas)",
@@ -52,7 +52,7 @@
       "createJiraIssue",
       { "tool": "addOrEditJiraIssueComment", "unless": ["commentId", "commentVisibility", "jsmCommentType"] },
       "editJiraIssue",
-      { "tool": "transitionJiraIssue", "unless": ["update"] }
+      { "tool": "transitionJiraIssue", "unless": ["update", "fields", "historyMetadata"] }
     ]
   },
   "compatibility": {

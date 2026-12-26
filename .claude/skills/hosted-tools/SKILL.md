@@ -37,8 +37,12 @@ that changes something, read **every argument**, not the description:
 - Does one turn "add" into "replace"? (`commentId`.) Does the service keep the
   old value? Look it up, then have it seen on a real site.
 - Does one change who can see the result? (`commentVisibility`.)
-- Is one free-form? (`update` on a move takes any operation.) Put it in
-  `unless`: a normal call never needs it. This one was missed at first.
+- Is one free-form? (`update`, `fields` and `historyMetadata` on a move.) Put it
+  in `unless` when everyday calls work without it. `update` was missed at
+  first, and the other two until QA's audit: write a decision down for **every**
+  argument, in `test/atlassian-names.json`, and the test holds it.
+- Then read the README's "still ask" sentence against `unless`, word by word.
+  It once promised more than the manifest did.
 - Does a list replace the whole list? (Labels.) Say so in the README.
 
 The service's own `destructiveHint` is no guide: the comment tool, which can
@@ -47,12 +51,15 @@ overwrite for good, says false.
 ## Check it
 
 ```
-node .claude/skills/hosted-tools/check-names.mjs drafts/jira-0.2.0 .captures/atlassian-mcp-tools.2026-12-25.json
+npm test   # the manifest against test/atlassian-names.json, with 0.1.0's rows
+node test/check-names.mjs drafts/jira-0.2.0 test/atlassian-names.json .captures/atlassian-mcp-tools.2026-12-25.json
 ```
 
-It ends with 1 when an `unless` argument is not one its tool takes, and prints
-the arguments of each tool that changes something. "NOT IN THE LIST" for four
-reading tools is expected with that capture. Then run the list's own tools, as
+The second also holds our names to the server's own list, so run it when there
+is a newer one. It ends with 1 for a tool in neither list, an `unless` argument
+the tool does not take, one decided to ask that is missing, or arguments that
+differ between the lists. With the capture alone it ends with 1, since four
+reading tools are not in it. Then run the list's own tools, as
 in the `addon-kit` skill.
 
 ## What only a real sign-in shows

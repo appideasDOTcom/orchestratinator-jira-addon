@@ -19,7 +19,9 @@ The add-on does not delete issues or handle attachments. When an agent changes l
 
 ## What agents do without asking
 
-When you add Jira from the public list, agents on the floors you choose find, read, file, edit, assign, move and comment on issues **without asking you**. They **still ask** before they change a comment that is already there, set who can see a comment, or send extra changes along with a move.
+When you add Jira from the public list, agents on the floors you choose find, read, file, edit, assign, move and comment on issues **without asking you**. They **still ask** before they change a comment that is already there, set who can see a comment, or fill in other fields as part of a move.
+
+A move is to another status, into a sprint or to the backlog. Some workflows need a field filled in to move an issue, such as a resolution when it is closed, so those moves ask too. Filing and editing can set any field Jira lets you set there, and don't ask.
 
 Jira keeps no copy of a comment's old text, which is why changing one asks. On a service desk space, a comment may be visible to your customer, and one an agent adds without saying who may see it does not ask first.
 

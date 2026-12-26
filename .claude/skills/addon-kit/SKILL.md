@@ -5,8 +5,9 @@ description: Run this repo's tests and lint, and the add-ons list's validate, pa
 
 # Checking the add-on
 
-All of this worked on 2026-12-24 and 25. `npm test` and the breakages cover
-`addon/` (0.1.0) only; `drafts/jira-0.2.0/` has no code, see `hosted-tools`.
+All of this worked on 2026-12-24 and 25. The breakages cover `addon/`
+(0.1.0) only. `npm test` covers it and the manifest of `drafts/jira-0.2.0/`,
+which has no code; see `hosted-tools`.
 
 ## Node 24 first
 
@@ -21,7 +22,7 @@ From the repo root:
 
 ```
 npm install        # the linter only; the add-on itself needs nothing
-npm test           # 60 rows, about 14 seconds
+npm test           # 72 rows, about 16 seconds
 npm run lint
 npm run test:breakages   # after changing the connector or a test; about 1 minute, ports 47312-47315
 ```
@@ -32,7 +33,9 @@ npm run test:breakages   # after changing the connector or a test; about 1 minut
 - **Do not pipe `npm run lint` into `tail` and read the exit code after**: the
   code is then `tail`'s. Run it bare, or redirect its output.
 - `node --test test/` does not work (it takes the folder for a module). Use
-  `npm test`, which names the file.
+  `npm test`, which names the files.
+- `npm test`, the breakages and the list's tools use different ports and
+  folders, so they can run at the same time.
 
 ## The list's tools
 
@@ -47,7 +50,7 @@ node tools/pack.mjs <the add-on folder>
 node tools/check.mjs
 ```
 
-The current add-on is `drafts/jira-0.2.0`; from the copy above its path is
+The current add-on is `drafts/jira-0.2.0` (its manifest says 1.2.0); from the copy above its path is
 `../../drafts/jira-0.2.0`.
 
 - `.scratch/` is ignored by git. Nothing in it is a record; anything worth
@@ -63,7 +66,7 @@ The current add-on is `drafts/jira-0.2.0`; from the copy above its path is
 - **An add-on that signs in** (`drafts/jira-0.2.0/`, `server.type` "remote") goes
   through the same three tools (2026-12-25). They read the folder only: no
   sign-in, no tool list. So an argument name in `server.everyday`'s `unless` is
-  not checked by them: hold it to the server's own schemas by hand.
+  not checked by them: `npm test` and `test/check-names.mjs` do that.
 - The copy goes stale quickly while the kit is being built. Before making a
   change to send back, `rsync` again and note the sha256 of each file being
   changed, so the owner can tell what it was made against. A copy taken while
