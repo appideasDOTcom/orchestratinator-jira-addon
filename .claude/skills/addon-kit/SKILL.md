@@ -16,6 +16,10 @@ default was 20, and the list's tools stop with "This needs Node 24 or later".
 `nvm` had a 24 installed; put its `bin` first on `PATH` for the command, do
 not change the machine's default.
 
+**On Node 20 `npm test` does not fail, it hangs**, printing nothing, and keeps
+port 47311 (2026-12-25). If it is silent for a minute, look at `node -v` and stop
+your own run before starting another.
+
 ## This repo's own checks
 
 From the repo root:
