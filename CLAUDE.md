@@ -45,6 +45,13 @@ in the same pass as the change that makes it untrue.
 
 As of 2026-12-25, and expected to change quickly:
 
+- **On hold** (operator, 2026-12-25, relayed in 19806). Start nothing new. The
+  Jira add-on and the public repository get a QA of their own, and another
+  add-on or two is built, before 0.20.x is released.
+- **Jira goes on the public list the way an outside contributor's would**:
+  "through fork -- after QA" (operator, same message). Submission 9 is what QA
+  gets. **Make no pull request until the operator says so.**
+
 - **The add-on is built, submitted, and partly proven on a real Jira site.**
   Version 0.1.0 is `addon/`: one hand-written `connector.js`, twelve tools, no
   view. On 2026-12-25 the operator ran steps 1 to 15 on their own site (19578):
@@ -68,8 +75,10 @@ As of 2026-12-25, and expected to change quickly:
   in.** The operator ruled that this stays (19724). The README warns of it.
 - **Submission 9 is the current one**, sent 2026-12-25 (19800): 0.2.0, which
   differs from 8 only by that README paragraph. 0.2.0 has worked on the
-  operator's real site; this last pack has not been in the app. Licence, author
-  and listing are before the operator.
+  operator's real site; this last pack has not been in the app. Licence and
+  author are before the operator. The packed copy is
+  `.scratch/jira-0.2.0-submission-9.tgz`; packing `drafts/jira-0.2.0/` again
+  makes the same archive.
 - **The README says nothing of what Remove does at Atlassian**: whether it ends
   the access there has not been shown (19675). Signing in again after a Remove
   works.
