@@ -93,9 +93,8 @@ The current add-on is `drafts/jira-0.2.0` (its manifest says 1.2.0); from the co
 An unlisted version may be packed again under its number, but the app then
 offers no update: say so to whoever has the older one.
 
-**For the public list itself** the operator wants an outsider's way: a fork
-and a pull request, after QA, on their word (`CLAUDE.md`). Forks and pushes are
-git, so they are the operator's unless they say otherwise.
+**For the public list itself** use the `release-to-list` skill. A version that is
+listed is never packed again with `--again`: raise its number.
 
 ## Calling one tool by hand
 
@@ -128,6 +127,11 @@ the files for home paths and names: what goes to the list is public.
 ## Shell traps met here
 
 - `cd` carries over to the next command. Start each with the repo's full path.
+- In zsh, `$M:add-ons/x` after a variable is read as a modifier, so
+  `git show $M:add-ons/x` asks for a wrong name. Write `"${M}:add-ons/x"`. An
+  unquoted `--include=*.md` stops `grep` with "no matches found": quote it.
+- A failed command in front of `| shasum` still prints a sum, the one of nothing:
+  `e3b0c442...`. Seeing that sum means the command before it failed.
 - Claude Code refuses `rm` on a path that begins with a variable, such as
   `"$TMPDIR"/x`, and then runs **none** of that command. Put scratch files in
   `.scratch/` and remove them by plain name, in a command of their own.

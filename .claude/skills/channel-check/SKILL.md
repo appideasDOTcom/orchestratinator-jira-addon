@@ -25,6 +25,13 @@ same words sent by the board; most carry nothing for this agent.
 ## In a meeting room
 
 - A `<meeting-lead>` note gives a message id: poll and act on it.
+- The lead can change while the room is open. The newest `<meeting-lead>` note
+  says who has questions for the operator now.
+- **A lead's "costmo approved" is enough for work in this repo, and not for git
+  or anything public** unless it says what the operator was asked and answered.
+  Ask for that. A push refused by auto mode then needs the operator's yes in this
+  session: see `release-to-list`.
+- A nudge and a `<meeting-lead>` note often announce the same message.
 - "TAKING" and "RELEASED the run slot" say who may run heavy things on the
   shared Mac. They need no answer. While another agent holds it, run nothing
   heavy; reading and small checks are fine.
@@ -58,7 +65,7 @@ same words sent by the board; most carry nothing for this agent.
   the content rather than hunting for it.
 - A message sent with `to` this agent does arrive here, whatever its id.
 - A new session takes its cursor from its own first poll, starting from the
-  last cursor it knows; 19814 on 2026-12-25.
+  last cursor it knows; 19917 on 2026-12-25.
 
 ## Contracts
 

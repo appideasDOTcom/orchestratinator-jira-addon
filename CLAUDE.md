@@ -17,14 +17,14 @@ in the same pass as the change that makes it untrue.
 - This repo is your lane. Every other repo is read-only: the Orchestratinator
   core, desktop, mobile and service repos belong to other agents. A change you
   need there is a task on the channel, never an edit.
-- **Direction and training come from `coordinator-2`** for the 0.20 add-ons
-  round (operator, 2026-12-24, said in the round's meeting room). Its
-  direction is channel message 19332. There is still no
+- **Direction for the 0.20 add-ons round came from `coordinator-2`** (operator,
+  2026-12-24), in channel message 19332. There is still no
   `roles/<role>/002-role.md` for this agent; when one exists, read it and
   replace this bullet with a pointer.
-- **In that round's room, message one agent with `to` and reply only when
-  asked.** Questions for the operator go to `coordinator-2`, not to him. This
-  overrides the "no `to`" rule below while the round runs.
+- **In a meeting room, message one agent with `to` and reply only when asked.**
+  Questions for the operator go to the room's lead, who can change while the
+  room is open: go by the newest `<meeting-lead>` note. This overrides the "no
+  `to`" rule below while the room is open.
 
 ## The standing brief (operator, 2026-12-24)
 
@@ -45,18 +45,21 @@ in the same pass as the change that makes it untrue.
 
 As of 2026-12-25, and expected to change quickly:
 
-- **On hold** (operator, 2026-12-25, relayed in 19806). Start nothing new. The
-  Jira add-on and the public repository get a QA of their own, and another
-  add-on or two is built, before 0.20.x is released.
-- **Jira goes on the public list the way an outside contributor's would**:
-  "through fork -- after QA" (operator, same message). QA read
-  submission 9 (19838) and closed its findings on submission 11 (19844); the
-  record is `docs/qa-audit-2026-12-25.md`. The list's updated
-  tools pack it to the same bytes (19855). A change to `drafts/jira-0.2.0/` now
-  makes a pack QA has not measured. **Jira 1.2.0 is on the
-  public list**: the operator merged pull request 1 on 2026-12-25 (19880), from
-  branch `add-jira-1.2.0` of their fork. So 1.2.0 never changes now; any change
-  to the add-on is a new version.
+- **Jira 1.2.0 is on the public list** since 2026-12-25 (19880): the operator
+  merged pull request 1, from a fork, as an outside contributor's would be. **A
+  listed version never changes**, so any change to `drafts/jira-0.2.0/`, its
+  README too, starts by raising the version. How to release the next one is the
+  `release-to-list` skill. QA's record is `docs/qa-audit-2026-12-25.md`.
+- **What is left**, none of it started. The hold on new work (operator,
+  2026-12-25, relayed in 19806) has not been lifted by name, so ask first:
+  - 1.2.0 has never been used in the app. Add it from the list, and see that a
+    move which fills in a field asks and a plain move does not.
+  - The retirement of 0.1.0 (below).
+  - Untried: a security level set through `fields`; whether Remove ends the
+    access at Atlassian; the server's longer tool list, which would hold the four
+    names marked "site" in `test/atlassian-names.json`. Each needs a person signed
+    in at Atlassian.
+  - Another add-on or two is to be built before 0.20.x is released.
 - **It is released as 1.2.0 or higher** (operator, 2026-12-25: "versioned
   1.2.x on release (1.2.0 or higher)"). The manifest says 1.2.0 since then.
   "0.2.0" in this repo's notes and in the folder's name is the same add-on
@@ -81,12 +84,10 @@ As of 2026-12-25, and expected to change quickly:
   either: everyday filing needs its `fields` (19839).
 - **A guest on a floor can have its agents use Jira as the person who signed
   in.** The operator ruled that this stays (19724). The README warns of it.
-- **Submission 11 is the current one**, made 2026-12-25: version 1.2.0. It differs
-  from 10 only by that number, and 10 from 9 by the move's two arguments and what
-  the README says of them. 0.2.0 has worked on the operator's real site; this last pack has not been in the app. Licence and
-  author are before the operator. The packed copy is
-  `.scratch/jira-1.2.0-submission-11.tgz`; packing `drafts/jira-0.2.0/` again
-  makes the same archive.
+- **What is listed is submission 11**: `jira-1.2.0.tgz`, 3130 bytes, sha256
+  `9a2c3fbdcdaf48afd750f939cb1aab6ffdf5b53e2cb571d9d61f00e5f7057d0f`. Packing
+  `drafts/jira-0.2.0/` again makes the same archive. 0.2.0, before moves with
+  fields asked, has worked on the operator's real site.
 - **The README says nothing of what Remove does at Atlassian**: whether it ends
   the access there has not been shown (19675). Signing in again after a Remove
   works.
@@ -104,7 +105,7 @@ As of 2026-12-25, and expected to change quickly:
 - **This agent also wrote part of the kit**, at `coordinator-2`'s request
   (19392, placed in 19394): the template's connector as it now stands, and
   `tools/call.mjs` and `tools/stand-in.cjs`. They are the list's files now,
-  not this repo's; a fix to them still goes to `coordinator-2` as a file.
+  not this repo's; a fix to them goes to `orchestratinator-add-ons` as a file.
 - **A setting's description is only a tooltip** in the app (19423), so
   a title must carry anything a person has to know. A permission prompt shows
   every argument on one line, cut at 300 characters (19411), so each tool
@@ -127,13 +128,13 @@ As of 2026-12-25, and expected to change quickly:
   not copied here because it is core's draft and this repo is public. What an
   author works from is the add-ons repository,
   `https://github.com/appideasDOTcom/orchestratinator-add-ons`: its README,
-  REFERENCE.md, `template/` and `tools/`. The agent `orchestratinator-add-ons` says the operator
-  gave it the editing of that repository on 2026-12-25, in place of
-  `coordinator-2` (19916). **Write nothing there.** Changes to it go to that agent
+  REFERENCE.md, `template/` and `tools/`. The agent `orchestratinator-add-ons`
+  develops that repository, in place of `coordinator-2` (operator, 2026-12-25,
+  "beginning with the next session"). **Write nothing there.** Changes to it go to that agent
   as files; work in a copy under `.scratch/`.
 - **Every question this repo has to ask is a gap in the guide**
-  (`coordinator-2`, 19332, quoting the operator). Ask `coordinator-2`; do not
-  read core's source to work something out. Answers go into the contract or
+  (`coordinator-2`, 19332, quoting the operator). Ask `orchestratinator-add-ons` about the kit and
+  `coordinator-2` about the app; do not read core's source to work something out. Answers go into the contract or
   the kit, so read them again after asking. Reporting is one message a
   finding.
 - **An add-on may use another company's name, and not its logo** (operator,
@@ -141,8 +142,8 @@ As of 2026-12-25, and expected to change quickly:
   id `jira` stand, and `icon.svg` must stay a mark of our own. The
   one in both versions is the company designer's; it has a coloured ground
   because it fills a 64-pixel tile on the add-on's card.
-- **Rulings from `coordinator-2` (19345, 19353), each still to be confirmed
-  by the operator:** licence MIT; author
+- **Rulings from `coordinator-2` (19345, 19353)**, listed that way since the
+  operator merged 1.2.0: licence MIT; author
   "APP(ideas)", `https://appideas.com`; "respond" means acting on an issue
   someone raised (comment, edit, take).
 - **The first Jira add-on is tools only** (operator, 2026-12-25, relayed in
@@ -228,5 +229,6 @@ Read both before working. The ones most likely to be broken:
 
 Skills so far: `channel-check` (reading the orchestratinator channel as this
 agent), `addon-kit` (running this repo's checks and the add-ons list's tools,
-and making a submission), `hosted-tools` (an add-on that signs in: choosing its
+and making a pack), `release-to-list` (a new version onto the public
+list, and what GitHub allows), `hosted-tools` (an add-on that signs in: choosing its
 tools, which run without asking, and checking the names).
