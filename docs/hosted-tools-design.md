@@ -2,6 +2,8 @@
 
 Written 2026-12-25. The list's `validate`, `pack` and `check` pass on the folder; its first real sign-in, the same day, is in `docs/testing.md`. "Measured" means read from the server's own tool list, taken on a real site that day; "documented" means read on Atlassian's pages ([supported tools](https://developer.atlassian.com/cloud/rovo-mcp/guides/supported-tools/), [getting started](https://support.atlassian.com/atlassian-rovo-mcp-server/docs/getting-started-with-the-atlassian-remote-mcp-server/)).
 
+The server's own list, 13 tools at the plain address, is kept in `.captures/atlassian-mcp-tools.2026-12-25.json`, which git ignores; sha256 `76b8d749c626c386bda7b6e48e6f430e68775e8e45dd3b2eafec1573e681a01c`. The `hosted-tools` skill has a script that holds the manifest to it.
+
 ## What it is
 
 The person signs in at Atlassian in the browser. Agents then get tools from the server Atlassian runs, `https://mcp.atlassian.com/v2/mcp`. The add-on is a manifest, an icon and a README, in `drafts/jira-0.2.0/`. `addon/` stays the version with a program.

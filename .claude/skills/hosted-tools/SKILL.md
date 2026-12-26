@@ -1,0 +1,70 @@
+---
+name: hosted-tools
+description: Build, change or check an add-on that signs in to a service's own MCP server instead of carrying a program (server.type "remote"), such as drafts/jira-0.2.0. Covers choosing which tools to name, deciding which run without asking, checking names against the service's list, and what only a real sign-in shows.
+---
+
+# An add-on that signs in
+
+How `drafts/jira-0.2.0/` was made on 2026-12-25. The rules are the add-ons
+repository's: REFERENCE.md, "A sign-in instead of a connector" and "Everyday
+tools". This is what those pages do not say.
+
+## Before writing anything
+
+1. Get the service's own tool list (its `tools/list` answer) as a file. It
+   needs a person's sign-in. The script for it is core's, in its
+   `work-on-add-ons` skill (19825): ask `coordinator-2`. Atlassian's is `.captures/atlassian-mcp-tools.2026-12-25.json`
+   (git ignores it; sha256 `76b8d749c626c386bda7b6e48e6f430e68775e8e45dd3b2eafec1573e681a01c`).
+   It was read at the plain address, so it has 13 tools and not the longer list.
+2. Read the service's documentation for a longer list at another address.
+   Atlassian's plain address hid spaces, kinds and moves behind general tools;
+   `?tools=all` gives each by name.
+3. Check that sign-in can work at all: the service must let a program register
+   itself with no secret. Atlassian's usual sign-in (OAuth 3LO) needs a
+   secret; its MCP server does not.
+
+## Which tools to name
+
+- Name the few that do the job. **Leave out any tool that runs other tools by
+  name** (`executeWrite`): one "don't ask again" on it allows everything.
+- Ask for the fewest scopes, and none for deleting.
+
+## Which run without asking
+
+The rule is that nothing which cannot be undone runs unasked. For each tool
+that changes something, read **every argument**, not the description:
+
+- Does one turn "add" into "replace"? (`commentId`.) Does the service keep the
+  old value? Look it up, then have it seen on a real site.
+- Does one change who can see the result? (`commentVisibility`.)
+- Is one free-form? (`update` on a move takes any operation.) Put it in
+  `unless`: a normal call never needs it. This one was missed at first.
+- Does a list replace the whole list? (Labels.) Say so in the README.
+
+The service's own `destructiveHint` is no guide: the comment tool, which can
+overwrite for good, says false.
+
+## Check it
+
+```
+node .claude/skills/hosted-tools/check-names.mjs drafts/jira-0.2.0 .captures/atlassian-mcp-tools.2026-12-25.json
+```
+
+It ends with 1 when an `unless` argument is not one its tool takes, and prints
+the arguments of each tool that changes something. "NOT IN THE LIST" for four
+reading tools is expected with that capture. Then run the list's own tools, as
+in the `addon-kit` skill.
+
+## What only a real sign-in shows
+
+Everything about behaviour. No test here covers it, and an agent cannot sign
+in: a person does, in the app. Write the steps so each can be typed as it
+stands, name the tool and the expected answer, and make one new issue that the
+run closes itself. The Jira steps and results are in `docs/testing.md`.
+
+- **Use a space whose key is a word of the query language.** `project = OR`
+  broke search in 0.1.0 after every test had passed, and is refused by
+  Atlassian's server too.
+- `server.everyday` works only for an add-on from a list, not from a folder.
+- Say in the README that the service can change its tools, that text written by
+  others reaches the agents, and that guests on a floor use the owner's sign-in.

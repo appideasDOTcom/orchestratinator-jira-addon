@@ -51,15 +51,10 @@ As of 2026-12-25, and expected to change quickly:
 - **Jira goes on the public list the way an outside contributor's would**:
   "through fork -- after QA" (operator, same message). Submission 9 is what QA
   gets. **Make no pull request until the operator says so.**
-
-- **The add-on is built, submitted, and partly proven on a real Jira site.**
-  Version 0.1.0 is `addon/`: one hand-written `connector.js`, twelve tools, no
-  view. On 2026-12-25 the operator ran steps 1 to 15 on their own site (19578):
-  every tool did its work except **search, which has not yet succeeded on a
-  real site**. The space's key was OR, a word of JQL. The operator's verdict:
-  "Functionally, I think you nailed it" (19581). A refused token, tokens with
-  scopes and the Cloud ID are untried. `docs/testing.md` has the results.
-- **The next version signs in at Atlassian instead** (operator, 2026-12-25:
+- **There are two versions here.** `drafts/jira-0.2.0/` signs in at Atlassian
+  and is the add-on. `addon/` is 0.1.0, with a program and an API token, and
+  is only kept (below). `test/` and `npm test` cover 0.1.0 alone.
+- **0.2.0 signs in at Atlassian** (operator, 2026-12-25:
   "Build Sign in"). 0.2.0 has no program of its own: it gives agents
   Atlassian's own hosted tools from `mcp.atlassian.com`, with no site, email,
   token or Cloud ID to type. It is `drafts/jira-0.2.0/`; why it names
@@ -82,24 +77,22 @@ As of 2026-12-25, and expected to change quickly:
 - **The README says nothing of what Remove does at Atlassian**: whether it ends
   the access there has not been shown (19675). Signing in again after a Remove
   works.
-- **`addon/` stays at 0.1.0, the fifth submission, finished and kept**
-  (`coordinator-2`): it is the worked example of an add-on with a program, and
-  what we go back to if Sign in fails. It is not to be listed.
-  Retire it, and make 0.2.0 this repository's add-on, **only after the
-  operator has committed what is there** (19800). Its
-  settings are not to be simplified; the two ideas for that are in
-  `docs/jira-tools-design.md`.
+- **0.1.0 is to be retired, and 0.2.0 moved to `addon/`.** `coordinator-2`
+  allowed it once the operator's commit was in, which it is (19800); the hold
+  above came after, so it waits for that to lift. The move takes with it
+  `test/`, the test scripts in `package.json`, and what `README.md`,
+  `docs/testing.md` and the skills say of both. Its settings are not to be
+  simplified; two ideas for that are in `docs/jira-tools-design.md`.
+- **What 0.1.0 did on a real site** (19578): every tool worked except search,
+  which has never succeeded there, since the space's key was a word of JQL. The
+  fix is tested against the stand-in only. A refused token, scoped tokens, an
+  expired one and the Cloud ID are untried. The operator: "Functionally, I
+  think you nailed it" (19581).
 - **This agent also wrote part of the kit**, at `coordinator-2`'s request
   (19392, placed in 19394): the template's connector as it now stands, and
   `tools/call.mjs` and `tools/stand-in.cjs`. They are the list's files now,
   not this repo's; a fix to them still goes to `coordinator-2` as a file.
-- **It has been added once in a real app, by another agent** (19423,
-  2026-12-24): `orchestratinator-desktop-dev` added the first 0.1.0 folder in
-  a hidden scratch app. The Add screen, the four settings, the "Needs its …"
-  and "was refused" lines, a desk being handed all twelve tools, and Remove
-  all read rightly. No call reached a real Jira. The folder has changed since
-  (below), and no later folder is known to have been in the app.
-- **A setting's description is only a tooltip** in the app (same report), so
+- **A setting's description is only a tooltip** in the app (19423), so
   a title must carry anything a person has to know. A permission prompt shows
   every argument on one line, cut at 300 characters (19411), so each tool
   lists its body text last, which a test row holds.
@@ -110,19 +103,18 @@ As of 2026-12-25, and expected to change quickly:
   "Cloud ID" and its link reads "Find it (scoped tokens only)".
 - **Say "space", not "project", to people and agents**: Jira's screens do
   now. Only the API paths, its fields and JQL keep "project". "Issue" stays.
-- **`.captures/` holds the only copy of the Atlassian OpenAPI file this code
-  was written from.** Git ignores it, so it is on this computer only, and it
-  cannot be downloaded again: Atlassian replaces it in place. Do not delete it
-  with `.scratch/`.
-- **Never seen of 0.1.0 on a real site**: a search that succeeds, the edited
-  issue read back, and the refused-token steps (19579). It used a token without scopes, so
-  scoped tokens, the Cloud ID and a token that expired by itself stay unproven.
-- **The interface is channel contract `board.addons`** (v1 DRAFT, at its
-  eighth writing when read). Read it with `get_contract` each session; it is
+- **`.captures/` holds what the two versions were written from**, and git
+  ignores it, so it is on this computer only. Do not delete it with
+  `.scratch/`. The Atlassian OpenAPI file (0.1.0) cannot be downloaded again:
+  Atlassian replaces it in place. `atlassian-mcp-tools.2026-12-25.json` (0.2.0)
+  is the hosted server's own tool list, and getting another needs a sign-in.
+  Whether Atlassian's terms allow either in a public repository is unchecked.
+- **The interface is channel contract `board.addons`** (v1 DRAFT,
+  version 22 on 2026-12-25). Read it with `get_contract` each session; it is
   not copied here because it is core's draft and this repo is public. What an
   author works from is the add-ons repository,
   `https://github.com/appideasDOTcom/orchestratinator-add-ons`: its README,
-  `template/` and `tools/`. `coordinator-2` owns it until a curation agent is
+  REFERENCE.md, `template/` and `tools/`. `coordinator-2` owns it until a curation agent is
   onboarded (operator, relayed in 19377). **Write nothing there.** Changes to
   it go to `coordinator-2` as files; work in a copy under `.scratch/`.
 - **Every question this repo has to ask is a gap in the guide**
@@ -218,4 +210,6 @@ Read both before working. The ones most likely to be broken:
 | An interface another agent's code depends on | A channel contract, mirrored into `docs/` |
 
 Skills so far: `channel-check` (reading the orchestratinator channel as this
-agent), `addon-kit` (running this repo's checks and the add-ons list's tools).
+agent), `addon-kit` (running this repo's checks and the add-ons list's tools,
+and making a submission), `hosted-tools` (an add-on that signs in: choosing its
+tools, which run without asking, and checking the names).

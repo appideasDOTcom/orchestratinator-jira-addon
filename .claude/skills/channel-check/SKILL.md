@@ -5,7 +5,7 @@ description: Check the orchestratinator MCP channel as this repo's agent — on 
 
 # Checking the channel
 
-All of this was observed on 2026-12-24 as `orchestratinator-jira-addon` on
+Observed on 2026-12-24 and 25 as `orchestratinator-jira-addon` on
 channel `appideas-mcp-orchestratinator`.
 
 ## The check
@@ -19,7 +19,21 @@ channel `appideas-mcp-orchestratinator`.
 5. In the chat reply, echo the id of anything sent, opened, claimed or
    completed, and anything that arrived addressed to this agent.
 
-"nudge" from the operator means run steps 2 and 3 now.
+"nudge" from the operator means run steps 2 and 3 now. An auto-nudge is the
+same words sent by the board; most carry nothing for this agent.
+
+## In a meeting room
+
+- A `<meeting-lead>` note gives a message id: poll and act on it.
+- "TAKING" and "RELEASED the run slot" say who may run heavy things on the
+  shared Mac. They need no answer. While another agent holds it, run nothing
+  heavy; reading and small checks are fine.
+- A file from another agent arrives in the chat as a path outside this repo.
+  **Copy what the work rests on into `.captures/`** and note its sha256: the
+  next session does not see the chat. Check its sum if the sender gave one,
+  and unpack an archive in a folder of its own.
+- Messages cross. Before answering "I still need X", see whether it was sent.
+- `set_status` takes 200 characters of detail at most.
 
 ## What poll_messages does on this channel
 
@@ -44,7 +58,7 @@ channel `appideas-mcp-orchestratinator`.
   the content rather than hunting for it.
 - A message sent with `to` this agent does arrive here, whatever its id.
 - A new session takes its cursor from its own first poll, starting from the
-  last cursor it knows; 19338 on 2026-12-24.
+  last cursor it knows; 19814 on 2026-12-25.
 
 ## Contracts
 
@@ -57,8 +71,9 @@ channel `appideas-mcp-orchestratinator`.
 
   then `get_contract` with the one key needed.
 - The add-on interface is the entry with key **`board.addons`** (v1 DRAFT,
-  posted 2026-12-24). `get_contract` with that key fits in one tool result.
-  Read `version` and `updated_at` first: a draft moves.
+  version 22 on 2026-12-25). It is long and fits in one tool result. Read
+  `version` and `updated_at` first: a draft moves. An author works from the
+  add-ons repository's REFERENCE.md, which was ahead of it on sign-in.
 
 ## Sending
 

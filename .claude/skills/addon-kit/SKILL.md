@@ -5,7 +5,8 @@ description: Run this repo's tests and lint, and the add-ons list's validate, pa
 
 # Checking the add-on
 
-All of this worked on 2026-12-24.
+All of this worked on 2026-12-24 and 25. `npm test` and the breakages cover
+`addon/` (0.1.0) only; `drafts/jira-0.2.0/` has no code, see `hosted-tools`.
 
 ## Node 24 first
 
@@ -41,10 +42,13 @@ agent. Work in a copy:
 ```
 rsync -a --delete --exclude .git <the add-ons repository>/ .scratch/orchestratinator-add-ons/
 cd .scratch/orchestratinator-add-ons
-node tools/validate.mjs <this repo>/addon
-node tools/pack.mjs <this repo>/addon
+node tools/validate.mjs <the add-on folder>
+node tools/pack.mjs <the add-on folder>
 node tools/check.mjs
 ```
+
+The current add-on is `drafts/jira-0.2.0`; from the copy above its path is
+`../../drafts/jira-0.2.0`.
 
 - `.scratch/` is ignored by git. Nothing in it is a record; anything worth
   keeping goes to `docs/`.
@@ -67,6 +71,29 @@ node tools/check.mjs
 - In zsh a variable holding several options is one word. Use an array:
   `S=(--set a=b --set c=d); node tools/call.mjs ... "${S[@]}"`.
 
+- **`pack` can do nothing and still look fine.** "add-ons/jira already holds
+  0.2.0." means it kept what was there, and `check` then passes on the old
+  files. Look for the line with the size and sha256.
+
+## Making a submission
+
+1. A fresh copy, as above. Then `validate`, `pack`, `check`.
+2. Compare it with the last one sent, file by file, so "nothing else changed"
+   is seen and not assumed: unpack both and `diff -r` them. Only the changed
+   file, `release.json` and the archive should differ.
+3. From the copy: `COPYFILE_DISABLE=1 tar czf ../jira-<version>-submission-<n>.tgz index.json add-ons/jira`
+4. Give two sums: the bundle's and the inner archive's. The inner one is what
+   the list carries. It is the same each time the same folder is packed; the
+   bundle's is not.
+5. Record the inner size and sum in `docs/testing.md`.
+
+An unlisted version may be packed again under its number, but the app then
+offers no update: say so to whoever has the older one.
+
+**For the public list itself** the operator wants an outsider's way: a fork
+and a pull request, after QA, on their word (`CLAUDE.md`). Forks and pushes are
+git, so they are the operator's unless they say otherwise.
+
 ## Calling one tool by hand
 
 `tools/call.mjs` (written here on 2026-12-24 and taken into the list by its
@@ -83,8 +110,10 @@ with the stand-in running. Those values are the stand-in's own, from
 `--stand-in`, a tool really changes Jira: that is a write to someone's site
 and needs the operator's go-ahead each time. A real token does not belong in
 `--set` at all: it ends up on a running process's command line. Use
-`--set-env key=NAME`, which reads it from the environment variable `NAME`. The plan for
-the first real site is in `docs/testing.md`.
+`--set-env key=NAME`, which reads it from the environment variable `NAME`. What was
+seen on a real site is in `docs/testing.md`.
+
+It starts a program, so it is for `addon/` and not for an add-on that signs in.
 
 ## Sending files to the list's owner
 
@@ -92,3 +121,13 @@ the first real site is in `docs/testing.md`.
 paths in the list's repository, with `COPYFILE_DISABLE=1` so macOS adds no
 `._` files, and give the archive's sha256 in the note. Before sending, search
 the files for home paths and names: what goes to the list is public.
+
+## Shell traps met here
+
+- `cd` carries over to the next command. Start each with the repo's full path.
+- Claude Code refuses `rm` on a path that begins with a variable, such as
+  `"$TMPDIR"/x`, and then runs **none** of that command. Put scratch files in
+  `.scratch/` and remove them by plain name, in a command of their own.
+- `node --permission`, which the app uses, hides other files from a connector:
+  a connector that works under plain `node` can still fail there. `validate`
+  starts it the app's way.
