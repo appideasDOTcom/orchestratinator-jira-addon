@@ -16,6 +16,10 @@ tools". This is what those pages do not say.
    `work-on-add-ons` skill (19825): ask `coordinator-2`. Atlassian's is `.captures/atlassian-mcp-tools.2026-12-25.json`
    (git ignores it; sha256 `76b8d749c626c386bda7b6e48e6f430e68775e8e45dd3b2eafec1573e681a01c`).
    It was read at the plain address, so it has 13 tools and not the longer list.
+   **Once the add-on is listed it is easier:** an agent in the app, on a floor that has
+   the add-on signed in, already holds the server's tools. Their names and arguments,
+   written in the form of a `tools/list` answer, are a list for `check-names.mjs`. Done
+   for Jira and Trello on 2027-01-01.
 2. Read the service's documentation for a longer list at another address.
    Atlassian's plain address hid spaces, kinds and moves behind general tools;
    `?tools=all` gives each by name.
