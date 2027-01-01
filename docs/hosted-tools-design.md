@@ -6,7 +6,7 @@ The server's own list, 13 tools at the plain address, is kept in `.captures/atla
 
 ## What it is
 
-The person signs in at Atlassian in the browser. Agents then get tools from the server Atlassian runs, `https://mcp.atlassian.com/v2/mcp`. The add-on is a manifest, an icon and a README, in `drafts/jira-0.2.0/`. `addon/` stays the version with a program.
+The person signs in at Atlassian in the browser. Agents then get tools from the server Atlassian runs, `https://mcp.atlassian.com/v2/mcp`. The add-on is a manifest, an icon and a README, in `addon/`. The version with a program is in `docs/retired/jira-0.1.0/`.
 
 ## The tools it names
 

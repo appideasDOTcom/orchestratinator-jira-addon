@@ -47,16 +47,14 @@ As of 2026-12-25, and expected to change quickly:
 
 - **Jira 1.2.0 is on the public list** since 2026-12-25 (19880): the operator
   merged pull request 1, from a fork, as an outside contributor's would be. **A
-  listed version never changes**, so any change to `drafts/jira-0.2.0/`, its
+  listed version never changes**, so any change to `addon/`, its
   README too, starts by raising the version. How to release the next one is the
   `release-to-list` skill. QA's record is `docs/qa-audit-2026-12-25.md`.
-- **What is left**, none of it started. The hold on new work (operator,
-  2026-12-25, relayed in 19806) has not been lifted by name, so ask first:
+- **What is left**, none of it started:
   - 1.2.0 has been added from the public list and removed in the macOS app, up
     to the page where a person signs in (2026-12-25, 19966), and never signed in
     from there. Sign in, and see that a move which fills in a field asks and a
     plain move does not. Windows and Linux are untried.
-  - The retirement of 0.1.0 (below).
   - Untried: a security level set through `fields`; whether Remove ends the
     access at Atlassian; the server's longer tool list, which would hold the four
     names marked "site" in `test/atlassian-names.json`. Each needs a person signed
@@ -67,16 +65,15 @@ As of 2026-12-25, and expected to change quickly:
   which reads the public list at once: the way to see a new version of ours.
 - **It is released as 1.2.0 or higher** (operator, 2026-12-25: "versioned
   1.2.x on release (1.2.0 or higher)"). The manifest says 1.2.0 since then.
-  "0.2.0" in this repo's notes and in the folder's name is the same add-on
-  before that; the folder gets its new name in the move to `addon/`.
-- **There are two versions here.** `drafts/jira-0.2.0/` signs in at Atlassian
-  and is the add-on. `addon/` is 0.1.0, with a program and an API token, and
-  is only kept (below). `npm test` runs 0.1.0's connector and holds
-  0.2.0's manifest to `test/atlassian-names.json`.
+  "0.2.0" in this repo's notes is the same add-on before that.
+- **`addon/` is the add-on, 1.2.0**, since 2027-01-01. 0.1.0, with a program and
+  an API token, is in `docs/retired/jira-0.1.0/` with its tests, notes and
+  results; it is not listed and nothing in `npm test` runs it. `npm test` holds
+  1.2.0's manifest to `test/atlassian-names.json` and its README to its promises.
 - **0.2.0 signs in at Atlassian** (operator, 2026-12-25:
   "Build Sign in"). 0.2.0 has no program of its own: it gives agents
   Atlassian's own hosted tools from `mcp.atlassian.com`, with no site, email,
-  token or Cloud ID to type. It is `drafts/jira-0.2.0/`; why it names
+  token or Cloud ID to type. It is `addon/`; why it names
   the tools it does is in `docs/hosted-tools-design.md`. What was seen on the
   real site is in `docs/testing.md`.
 - **Expected tool calls do not ask each time** (operator, relayed in 19657):
@@ -93,17 +90,11 @@ As of 2026-12-25, and expected to change quickly:
   in.** The operator ruled that this stays (19724). The README warns of it.
 - **What is listed is submission 11**: `jira-1.2.0.tgz`, 3130 bytes, sha256
   `9a2c3fbdcdaf48afd750f939cb1aab6ffdf5b53e2cb571d9d61f00e5f7057d0f`. Packing
-  `drafts/jira-0.2.0/` again makes the same archive. 0.2.0, before moves with
+  `addon/` again makes the same archive. 0.2.0, before moves with
   fields asked, has worked on the operator's real site.
 - **The README says nothing of what Remove does at Atlassian**: whether it ends
   the access there has not been shown (19675). Signing in again after a Remove
   works.
-- **0.1.0 is to be retired, and 0.2.0 moved to `addon/`.** `coordinator-2`
-  allowed it once the operator's commit was in, which it is (19800); the hold
-  above came after, so it waits for that to lift. The move takes with it
-  `test/`, the test scripts in `package.json`, and what `README.md`,
-  `docs/testing.md` and the skills say of both. Its settings are not to be
-  simplified; two ideas for that are in `docs/jira-tools-design.md`.
 - **What 0.1.0 did on a real site** (19578): every tool worked except search,
   which has never succeeded there, since the space's key was a word of JQL. The
   fix is tested against the stand-in only. A refused token, scoped tokens, an
@@ -159,29 +150,14 @@ As of 2026-12-25, and expected to change quickly:
   writes only to issues it made itself, nothing read there comes into this
   repo, and no clean-up removes a space that was not made for the run.
 
-## Rules this add-on's code keeps
+## Rules this add-on keeps
 
-Each is held by a test row; do not relax one without its reason going too.
-
-- **The token goes to `<name>.atlassian.net` or `api.atlassian.com` and
-  nowhere else.** The site setting is refused, before any request, unless it
-  is one name under `atlassian.net`; a redirect is never followed. The add-on
-  tells people those are the hosts it connects to, and nothing else makes
-  that true.
-- **`connector.js` has no test switch.** The tests load `test/reroute.cjs` in
-  front of it. What is tested is the file that ships.
-- **With a Cloud ID, every write first asks Jira which site this is**, and
-  stops with nothing written when it is not the site in the settings.
-- **"Nothing found" is never passed on unproven.** Jira can answer a bad token
-  as an anonymous visitor: an empty search, a 404. The connector asks who is
-  signed in before it reports an empty or refused answer.
-- **Nothing is picked for the person.** A space, an issue type, a move and
-  an assignee are each named in the call, matched by name, and refused when
-  the name matches none or more than one.
-- **No setting is ever written out**: not in a result, an error or stderr.
-- **A version that has been listed never changes.** A change after listing is
-  a new version in `addon.json` and the `VERSION` constant in `connector.js`
-  together (a test holds them equal).
+- **A version that has been listed never changes.** A change after listing is a
+  new version in `addon.json`, `package.json` and its lock together (a test
+  holds them equal).
+- **The server's address, the scopes, `sites` and the README's promises are each
+  written down a second time in `test/manifest.test.mjs`.** Change one there only
+  after reading what it rests on.
 
 ## Company rules that bind this repo
 

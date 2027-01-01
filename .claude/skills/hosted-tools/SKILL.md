@@ -1,11 +1,11 @@
 ---
 name: hosted-tools
-description: Build, change or check an add-on that signs in to a service's own MCP server instead of carrying a program (server.type "remote"), such as drafts/jira-0.2.0. Covers choosing which tools to name, deciding which run without asking, checking names against the service's list, and what only a real sign-in shows.
+description: Build, change or check an add-on that signs in to a service's own MCP server instead of carrying a program (server.type "remote"), such as the one in addon/. Covers choosing which tools to name, deciding which run without asking, checking names against the service's list, and what only a real sign-in shows.
 ---
 
 # An add-on that signs in
 
-How `drafts/jira-0.2.0/` was made on 2026-12-25. The rules are the add-ons
+How `addon/` was made on 2026-12-25. The rules are the add-ons
 repository's: REFERENCE.md, "A sign-in instead of a connector" and "Everyday
 tools". This is what those pages do not say.
 
@@ -58,8 +58,8 @@ overwrite for good, says false.
 ## Check it
 
 ```
-npm test   # the manifest against test/atlassian-names.json, with 0.1.0's rows
-node test/check-names.mjs drafts/jira-0.2.0 test/atlassian-names.json .captures/atlassian-mcp-tools.2026-12-25.json
+npm test   # the manifest against test/atlassian-names.json, and the README's promises
+node test/check-names.mjs addon test/atlassian-names.json .captures/atlassian-mcp-tools.2026-12-25.json
 ```
 
 The second also holds our names to the server's own list, so run it when there

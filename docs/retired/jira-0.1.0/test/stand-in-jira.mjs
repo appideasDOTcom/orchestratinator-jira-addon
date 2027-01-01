@@ -1,6 +1,6 @@
 // A stand-in for Jira Cloud's REST API v3, for the tests. It answers on this
 // computer only, in the shapes Atlassian's OpenAPI file gives for each
-// operation (see docs/jira-tools-design.md for the file and its checksum).
+// operation (see jira-tools-design.md for the file and its checksum).
 // It is not Jira: what a real site does where the documents are silent is
 // listed in that note as "to measure".
 import http from 'node:http';

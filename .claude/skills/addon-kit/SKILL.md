@@ -5,9 +5,8 @@ description: Run this repo's tests and lint, and the add-ons list's validate, pa
 
 # Checking the add-on
 
-All of this worked on 2026-12-24 and 25. The breakages cover `addon/`
-(0.1.0) only. `npm test` covers it and the manifest of `drafts/jira-0.2.0/`,
-which has no code; see `hosted-tools`.
+All of this worked on 2026-12-24 and 25. The add-on has
+no code: `npm test` holds its manifest and README; see `hosted-tools`.
 
 ## Node 24 first
 
@@ -16,24 +15,20 @@ default was 20, and the list's tools stop with "This needs Node 24 or later".
 `nvm` had a 24 installed; put its `bin` first on `PATH` for the command, do
 not change the machine's default.
 
-**On Node 20 `npm test` does not fail, it hangs**, printing nothing, and keeps
-port 47311 (2026-12-25). If it is silent for a minute, look at `node -v` and stop
-your own run before starting another.
-
 ## This repo's own checks
 
 From the repo root:
 
 ```
 npm install        # the linter only; the add-on itself needs nothing
-npm test           # 72 rows, about 16 seconds
+npm test           # 37 rows, a few seconds
 npm run lint
-npm run test:breakages   # after changing the connector or a test; about 1 minute, ports 47312-47315
+npm run check:live # Atlassian's public page still names our tools
+npm run test:breakages   # after changing the manifest, the README or a test
 ```
 
-- `npm test` starts a stand-in Jira on `127.0.0.1:47311`. If the port is
-  taken, a run fails at once with an address-in-use error.
-- One row waits eight seconds on purpose (the check's own time limit).
+- The retired 0.1.0 has tests of its own, and `docs/retired/jira-0.1.0/testing.md`
+  says how to run them. They need port 47311. On Node 20 they hang and keep it.
 - **Do not pipe `npm run lint` into `tail` and read the exit code after**: the
   code is then `tail`'s. Run it bare, or redirect its output.
 - `node --test test/` does not work (it takes the folder for a module). Use
@@ -54,8 +49,10 @@ node tools/pack.mjs <the add-on folder>
 node tools/check.mjs
 ```
 
-The current add-on is `drafts/jira-0.2.0` (its manifest says 1.2.0); from the copy above its path is
-`../../drafts/jira-0.2.0`.
+The add-on is `addon/`; from the copy above its path is `../../addon`. The copy
+holds the listed version, so `pack` says so and packs nothing until the version is
+raised. To see that `addon/` still is the listed one, delete `add-ons/jira` in the
+copy, pack, and `cmp` the archive with the list's.
 
 - `.scratch/` is ignored by git. Nothing in it is a record; anything worth
   keeping goes to `docs/`.
@@ -67,7 +64,7 @@ The current add-on is `drafts/jira-0.2.0` (its manifest says 1.2.0); from the co
   a version only this copy holds, `node tools/pack.mjs <folder> --again`
   packs over it; a fresh copy (the `rsync` above) does the same. Never use
   either for a version the public list holds: that is a new version.
-- **An add-on that signs in** (`drafts/jira-0.2.0/`, `server.type` "remote") goes
+- **An add-on that signs in** (`server.type` "remote") goes
   through the same three tools (2026-12-25). They read the folder only: no
   sign-in, no tool list. So an argument name in `server.everyday`'s `unless` is
   not checked by them: `npm test` and `test/check-names.mjs` do that.
@@ -107,19 +104,19 @@ owner the same day, with `tools/stand-in.cjs`) calls one tool and prints what
 an agent reads:
 
 ```
-node tools/call.mjs <this repo>/addon check --set site=good.atlassian.net \
+node tools/call.mjs <this repo>/docs/retired/jira-0.1.0/addon check --set site=good.atlassian.net \
   --set email=agent@example.com --set api_token=stand-in-token-3f9a7c --stand-in 47311
 ```
 
 with the stand-in running. Those values are the stand-in's own, from
-`test/stand-in-jira.mjs`; they open nothing real. With real settings and no
+`docs/retired/jira-0.1.0/test/stand-in-jira.mjs`; they open nothing real. With real settings and no
 `--stand-in`, a tool really changes Jira: that is a write to someone's site
 and needs the operator's go-ahead each time. A real token does not belong in
 `--set` at all: it ends up on a running process's command line. Use
 `--set-env key=NAME`, which reads it from the environment variable `NAME`. What was
 seen on a real site is in `docs/testing.md`.
 
-It starts a program, so it is for `addon/` and not for an add-on that signs in.
+It starts a program, so it is for the retired 0.1.0 and not for an add-on that signs in.
 
 ## Sending files to the list's owner
 

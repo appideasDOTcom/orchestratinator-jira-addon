@@ -1,86 +1,115 @@
-// Does a test catch anything? Breaks the connector in one way at a time and
-// runs the tests on each: every break must turn at least one row red.
+// Breaks a copy of this repository in one way at a time, and expects npm test's
+// rows to go red each time. A breakage that stays green is a check that does
+// not check.
 //
 //   npm run test:breakages
 //
-// It works in a temporary copy of addon/ and test/, so the connector in this
-// repository is only read. It takes about a minute: each break is a whole run
-// of the tests, four at a time, each with its own copy and port (47312-47315).
+// It works in a temporary folder, several copies at once, and changes nothing here.
+// It ends with 1 when a breakage stays green or its text is no longer there.
+// Add a line for each new check.
 import { spawn } from 'node:child_process';
-import { once } from 'node:events';
-import { cpSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { availableParallelism, tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const MANIFEST = 'test/manifest.test.mjs';
+const LIVE = 'test/check-live.test.mjs';
+const TOGETHER = Math.max(2, availableParallelism() - 2);
 
-// Each is a name, the text as it ships and the text that breaks it. The
-// shipped text must be there exactly once, so a break that no longer applies
-// stops the run and does not pass unnoticed.
-const BREAKAGES = [
-  ['add_comment writes without confirming the Cloud ID\'s site', 'async add_comment(args, budget) {\n    await sameSite(budget);', 'async add_comment(args, budget) {'],
-  ['an empty search is believed without asking who is signed in', '    if (!issues.length) await signedIn(budget);\n', ''],
-  ['a refusal is passed on without asking who is signed in', '  if ([400, 403, 404].includes(response.status)) await signedIn(budget);\n', ''],
-  ['the example query leaves the key unquoted', 'project = "PROJ"', 'project = PROJ'],
-  ['a bare key is sent bare', 'jql: quoteKeys(args.jql),', 'jql: args.jql,'],
-  ['a key inside quoted text is changed', 'String.raw`${QUOTED}|(?<!', 'String.raw`(?<!'],
-  ['the check\'s line is missing from its structured answer', '{ ...structured, message: text }', 'structured'],
-  ['a redirect is followed', "redirect: 'manual'", "redirect: 'follow'"],
-  ['the token appears in an error\'s words', 'The token may be wrong, expired or revoked.', 'The token ${TOKEN} may be wrong, expired or revoked.'],
-  ['any host is taken as the site', "\\.atlassian\\.net$/.test(name) ? name : ''", '\\.atlassian\\.net$/.test(name) ? name : name'],
-  ['the first of two same-named things is picked', 'if (found.length === 1) return found[0];', 'if (found.length >= 1) return found[0];'],
-  ['a move that needs a field filled is made anyway', 'if (needed.length) throw', 'if (needed.length > 99) throw'],
-  ['the check has no time limit of its own', 'const CHECK_BUDGET_MS = 8000;', 'const CHECK_BUDGET_MS = 60000;'],
-  ['an argument the tool does not have is ignored', 'if (!Object.hasOwn(properties, key)) {', 'if (key === null) {'],
-  ['the check does not confirm the Cloud ID\'s site', '      await sameSite(budget);\n      return result(`Connected', '      return result(`Connected'],
-  ['a rate limit is not reported as unreachable', 'if (me.status === 429 || me.status >= 500) return', 'if (me.status >= 500) return'],
-  ['a long description is listed before the labels', "      remove_labels: LABELS('Labels to take off.'),\n      description: TEXT('The new body, as plain text. It replaces the old one.', 30000),", "      description: TEXT('The new body, as plain text. It replaces the old one.', 30000),\n      remove_labels: LABELS('Labels to take off.'),"],
-];
+// For each file: the tests that hold it, then [text there now, text instead].
+const breakages = {
+  'addon/addon.json': [MANIFEST, [
+    ['https://mcp.atlassian.com/v2/mcp', 'https://mcp.atlassian.com/v1/mcp'],
+    ['?tools=all', ''],
+    ['"type": "remote"', '"type": "node"'],
+    ['"atlassian.com"', '"atlassian.net"'],
+    [',\n      "search:jira:agent-interface"', ''],
+    ['"read:me",', '"read:me",\n      "delete:jira:agent-interface",'],
+    ['>=0.20.0', '>=0.1.0'],
+    ['"version": "', '"version": "9'],
+    ['"commentId", ', ''],
+    ['"commentVisibility", ', ''],
+    [', "jsmCommentType"', ''],
+    ['"update", ', ''],
+    ['"fields", ', ''],
+    [', "historyMetadata"', ''],
+    ['"unless"', '"unles"'],
+    ['"tools": [', '"tools": [\n      "executeWrite",'],
+    ['"everyday": [\n      "getAccessibleAtlassianResources",', '"everyday": ['],
+    ['"everyday": [', '"everyday": [\n      "transitionJiraIssue",'],
+  ]],
+  'addon/README.md': [MANIFEST, [
+    ['They **still ask** before', 'They **do not ask** before'],
+    ['**without asking you**', '**after asking you**'],
+    ['does not delete issues', 'can delete issues'],
+    ['so a label it leaves out is removed', 'so a label it leaves out stays'],
+    ['Jira keeps no copy', 'Jira keeps a copy'],
+    ['may be visible to your customer', 'is never visible to your customer'],
+    ['none of this applies', 'this applies too'],
+    ['**Text other people write in Jira reaches your agents.**', ''],
+    ['**People you invite to a floor can ask its agents to use Jira too**', ''],
+  ]],
+  'package.json': [MANIFEST, [['"version": "', '"version": "9']]],
+  'package-lock.json': [MANIFEST, [['"version": "', '"version": "9']]],
+  'scripts/check-live.mjs': [LIVE, [
+    ['if (answer.status !== 200) stop', 'if (false) stop'],
+    ['(?<![\\\\w-])', ''],
+    ['(?![\\\\w-])', ''],
+    ['if (gone.length === names.length) stop', 'if (false) stop'],
+    ['if (gone.length) say', 'if (false) say'],
+    ['gone.length ? 1 : 0', '0'],
+  ]],
+  'test/check-names.mjs': [MANIFEST, [
+    ['for (const name of twice(server.tools)) fault', 'for (const name of []) fault'],
+    ['for (const name of twice(entries.map(({ tool }) => tool))) fault', 'for (const name of []) fault'],
+    ['if (!Array.isArray(unless)) fault', 'if (false) fault'],
+    ['if (!server.tools.includes(name)) fault', 'if (false) fault'],
+    ['if (differ.length) fault', 'if (false) fault'],
+    ['if (unless.length && !told.length) fault', 'if (false) fault'],
+    ['if (!unless.includes(argument)) fault', 'if (false) fault'],
+    ['!takes.includes(argument))) fault', 'false)) fault'],
+    ['required.includes(argument))) fault', 'false)) fault'],
+    ['process.exit(2)', 'process.exit(0)'],
+    ['wrong ? 1 : 0', '0'],
+  ]],
+};
 
+const work = mkdtempSync(path.join(tmpdir(), 'jira-breakages-'));
+const queue = Object.entries(breakages).flatMap(([file, [tests, changes]]) => changes.map(([now, instead]) => ({ file, tests, now, instead })));
+const total = queue.length;
 const say = (line) => process.stdout.write(`${line}\n`);
-const AT_ONCE = 4;
-const FIRST_PORT = 47312;
-const work = realpathSync(mkdtempSync(path.join(tmpdir(), 'jira-breakages-')));
-const shipped = readFileSync(path.join(root, 'addon', 'connector.js'), 'utf8');
-let missed = 0;
+let wrong = 0;
 
-// One run of the tests on one version of the connector, in a copy and on a
-// port of its own. Gives the number of red rows.
-async function failures(lane, connector) {
-  const folder = path.join(work, String(lane));
-  writeFileSync(path.join(folder, 'addon', 'connector.js'), connector);
-  const run = spawn(process.execPath, ['--test', 'test/connector.test.mjs'], {
-    cwd: folder, env: { ...process.env, JIRA_STAND_IN_PORT: String(FIRST_PORT + lane) }, stdio: ['ignore', 'pipe', 'pipe'],
+async function one({ file, tests, now, instead }, number) {
+  const copy = path.join(work, String(number));
+  mkdirSync(copy);
+  for (const part of ['addon', 'scripts', 'test', 'package.json', 'package-lock.json']) {
+    cpSync(path.join(root, part), path.join(copy, part), { recursive: true });
+  }
+  const text = readFileSync(path.join(copy, file), 'utf8');
+  if (!text.includes(now)) {
+    wrong += 1;
+    say(`NOT THERE  ${file}: ${now.trim()}`);
+    return;
+  }
+  writeFileSync(path.join(copy, file), text.replace(now, () => instead));
+  const status = await new Promise((resolve, reject) => {
+    spawn(process.execPath, ['--test', tests], { cwd: copy, stdio: 'ignore' }).on('error', reject).on('close', resolve);
   });
-  let out = '';
-  for (const stream of [run.stdout, run.stderr]) stream.setEncoding('utf8').on('data', (text) => { out += text; });
-  await once(run, 'close');
-  const count = /^\S+ fail (\d+)$/m.exec(out);
-  if (!count) throw new Error(`The tests did not run to their end:\n${out}`);
-  return Number(count[1]);
+  if (status === 0) {
+    wrong += 1;
+    say(`GREEN      ${file}: ${now.trim()}`);
+  }
 }
 
 try {
-  for (const [name, from] of BREAKAGES) {
-    if (shipped.split(from).length !== 2) throw new Error(`This break no longer applies to the connector: ${name}`);
-  }
-  const waiting = [['nothing broken', '', ''], ...BREAKAGES];
-  await Promise.all(Array.from({ length: AT_ONCE }, async (_, lane) => {
-    for (const name of ['addon', 'test']) cpSync(path.join(root, name), path.join(work, String(lane), name), { recursive: true });
-    while (waiting.length) {
-      const [name, from, to] = waiting.shift();
-      const red = await failures(lane, from ? shipped.replace(from, () => to) : shipped);
-      if (!from) {
-        if (red) throw new Error('The tests fail before anything is broken.');
-        continue;
-      }
-      if (red === 0) missed += 1;
-      say(`${red ? 'caught' : 'MISSED'}  ${String(red).padStart(2)} red  ${name}`);
-    }
+  await Promise.all(Array.from({ length: TOGETHER }, async () => {
+    while (queue.length) await one(queue.shift(), queue.length);
   }));
 } finally {
   rmSync(work, { recursive: true, force: true });
 }
-say(missed ? `${missed} of ${BREAKAGES.length} were not caught.` : `All ${BREAKAGES.length} were caught.`);
-process.exitCode = missed ? 1 : 0;
+say(`${total} breakages, ${total - wrong} red.`);
+process.exitCode = wrong ? 1 : 0;

@@ -42,7 +42,15 @@ for (const file of listFiles) {
 }
 
 const { server } = JSON.parse(readFileSync(path.join(folder, 'addon.json'), 'utf8'));
-const everyday = new Map((server.everyday || []).map((entry) => (typeof entry === 'string' ? [entry, []] : [entry.tool, entry.unless])));
+const entries = (server.everyday || []).map((entry) => (typeof entry === 'string' ? { tool: entry, unless: [] } : entry));
+const twice = (list) => new Set(list.filter((name, at) => list.indexOf(name) !== at));
+
+for (const name of twice(server.tools)) fault(`${name} is in server.tools twice`);
+for (const name of twice(entries.map(({ tool }) => tool))) fault(`${name} is in server.everyday twice`);
+for (const { tool, unless } of entries) {
+  if (!Array.isArray(unless)) fault(`${tool} is in server.everyday with no "unless" that can be read`);
+}
+const everyday = new Map(entries.map(({ tool, unless }) => [tool, Array.isArray(unless) ? unless : []]));
 
 for (const name of everyday.keys()) {
   if (!server.tools.includes(name)) fault(`${name} runs without asking and is not in server.tools`);
@@ -50,12 +58,12 @@ for (const name of everyday.keys()) {
 for (const name of server.tools) {
   const unless = everyday.get(name);
   say(`${name}: ${!unless ? 'always asks' : unless.length ? `asks with ${unless.join(', ')}` : 'never asks'}`);
-  const entries = known.get(name);
-  if (!entries) {
+  const lists = known.get(name);
+  if (!lists) {
     fault(`${name} is not in the list`);
     continue;
   }
-  const told = entries.filter((entry) => entry.takes);
+  const told = lists.filter((entry) => entry.takes);
   for (const { takes } of told.slice(1)) {
     const differ = [...new Set([...told[0].takes, ...takes])].filter((argument) => !told[0].takes.includes(argument) || !takes.includes(argument));
     if (differ.length) fault(`${name}: the lists differ on ${differ.join(', ')}`);

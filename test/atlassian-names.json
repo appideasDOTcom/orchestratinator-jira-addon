@@ -1,5 +1,5 @@
 {
-  "about": "Names only, written for this repository on 2026-12-25: the tools of Atlassian's server that the add-on in drafts/jira-0.2.0 may name, and what was decided for every argument of each tool that changes something. 'asks' belongs in the manifest's unless; 'runs' was read and may run without asking. 'seen' says where the name was seen: in the server's own tool list, or offered to and used by an agent on a real site.",
+  "about": "Names only, written for this repository on 2026-12-25: the tools of Atlassian's server that the add-on may name, and what was decided for every argument of each tool that changes something. 'asks' belongs in the manifest's unless; 'runs' was read and may run without asking. 'seen' says where the name was seen: in the server's own tool list, or offered to and used by an agent on a real site.",
   "tools": [
     { "name": "getAccessibleAtlassianResources", "seen": "list" },
     { "name": "atlassianUserInfo", "seen": "list" },
